@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TimonConfigs Core
  * Description: TimonConfigs private configuration library, Discord membership and WooCommerce VIP/Discord bridge and protected membership access.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Author: TimonConfigs
  * Text Domain: timonconfigs-core
  * Requires at least: 6.5
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TIMONCONFIGS_CORE_VERSION', '1.3.2' );
+define( 'TIMONCONFIGS_CORE_VERSION', '1.3.3' );
 define( 'TIMONCONFIGS_CORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-tc-checkout.php';
@@ -22,6 +22,7 @@ require_once __DIR__ . '/includes/class-tc-discord.php';
 require_once __DIR__ . '/includes/class-tc-downloads.php';
 require_once __DIR__ . '/includes/class-tc-member-area.php';
 require_once __DIR__ . '/includes/class-tc-woocommerce.php';
+require_once __DIR__ . '/includes/class-tc-manual-monthly.php';
 require_once __DIR__ . '/includes/class-tc-woo-checkout-presentation.php';
 require_once __DIR__ . '/includes/class-tc-config-content.php';
 require_once __DIR__ . '/includes/class-tc-owner-editor.php';
@@ -54,6 +55,7 @@ add_action(
 		TC_Owner_Editor::init();
 		TC_Settings::init();
 		TC_Woo_Bridge::init();
+		TC_Manual_Monthly::init();
 		TC_Woo_Checkout_Presentation::init();
 		TC_Editorial::init();
 		TC_SEO::init();
@@ -82,4 +84,5 @@ register_activation_hook(
 
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
 register_deactivation_hook( __FILE__, array( TC_Discord_Vouches::class, 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( TC_Manual_Monthly::class, 'deactivate' ) );
 

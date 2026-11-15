@@ -26,6 +26,7 @@ on:
       - 'tests/catalog-routes-integration.php'
       - 'tests/woo-checkout-presentation-integration.php'
       - 'tests/woo-sync-lock-integration.php'
+      - 'tests/manual-monthly-wordpress-integration.php'
       - 'tests/seo-integration.php'
       - 'tests/apex-seo-metadata-integration.php'
       - 'tests/apex-seo-intro-integration.php'
@@ -96,6 +97,8 @@ jobs:
         run: docker compose -f docker-compose.local.yml run --rm -T -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/home-search-focus-integration.php
       - name: Atomic per-member synchronization lease
         run: docker compose -f docker-compose.local.yml run --rm -T -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/woo-sync-lock-integration.php
+      - name: Manual Monthly WordPress records and protected content
+        run: docker compose -f docker-compose.local.yml run --rm -T -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/manual-monthly-wordpress-integration.php
       - name: Catalog visibility and filters
         run: docker compose -f docker-compose.local.yml run --rm -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/catalog-integration.php
       - name: Website-only checkout and preserved historical URL options

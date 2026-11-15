@@ -40,6 +40,12 @@ $GLOBALS['cancel_during_vip_put'] = false;
 $GLOBALS['replace_lease_on_compensating_delete'] = false;
 $GLOBALS['queue'] = array();
 $GLOBALS['as_queue'] = array();
+$GLOBALS['member_joined_at'] = '';
+$GLOBALS['member_http'] = 200;
+$GLOBALS['audit_http'] = 200;
+$GLOBALS['actor_http'] = 200;
+$GLOBALS['audit_pages'] = null;
+$GLOBALS['audit_page_calls'] = 0;
 
 /** Only the atomic option-lease SQL used by the bridge; never opens a database. */
 final class TestWpdb {
@@ -63,7 +69,7 @@ $GLOBALS['wpdb'] = new TestWpdb();
 function absint( $value ): int { return abs( (int) $value ); }
 function get_option( $key, $default = null ) {
     if ( 'timonconfigs_woo' === $key ) { return array( 'enabled' => 1, 'monthly_product' => 427, 'lifetime_product' => 430 ); }
-    if ( 'timonconfigs_discord' === $key ) { return array( 'guild_id' => TEST_GUILD, 'monthly_role' => TEST_MONTHLY, 'lifetime_role' => TEST_LIFETIME, 'free_role' => TEST_FREE, 'staff_role' => TEST_STAFF_ROLE ); }
+    if ( 'timonconfigs_discord' === $key ) { return array_merge( array( 'guild_id' => TEST_GUILD, 'monthly_role' => TEST_MONTHLY, 'lifetime_role' => TEST_LIFETIME, 'free_role' => TEST_FREE, 'staff_role' => TEST_STAFF_ROLE ), $GLOBALS['discord_override'] ?? array() ); }
     if ( '_tc_discord_binding_' . TEST_MEMBER === $key ) { return TEST_USER; }
     return $GLOBALS['options'][ $key ] ?? $default;
 }
@@ -139,6 +145,11 @@ function wp_remote_request( $url, $args ): array {
     $method = $args['method'];
     $GLOBALS['requests'][] = array( $method, $url );
     if ( str_contains( $url, '/audit-logs?' ) ) {
+        if ( 200 !== $GLOBALS['audit_http'] ) { return array( 'code' => $GLOBALS['audit_http'], 'body' => '{}' ); }
+        if ( is_array( $GLOBALS['audit_pages'] ) ) {
+            $entries = $GLOBALS['audit_pages'][ $GLOBALS['audit_page_calls']++ ] ?? array();
+            return array( 'code' => 200, 'body' => json_encode( array( 'audit_log_entries' => $entries ) ) );
+        }
         $entries = array();
         if ( $GLOBALS['audit_role'] ) {
             $entries[] = array( 'id' => (string) ( ( $GLOBALS['audit_at'] - 1420070400 ) * 1000 * 4194304 ), 'target_id' => TEST_MEMBER, 'user_id' => TEST_STAFF, 'changes' => array( array( 'key' => '$remove', 'new_value' => array( array( 'id' => $GLOBALS['audit_role'] ) ) ) ) );
@@ -146,6 +157,7 @@ function wp_remote_request( $url, $args ): array {
         return array( 'code' => 200, 'body' => json_encode( array( 'audit_log_entries' => $entries ) ) );
     }
     if ( str_ends_with( $url, '/members/' . TEST_STAFF ) ) {
+        if ( 200 !== $GLOBALS['actor_http'] ) { return array( 'code' => $GLOBALS['actor_http'], 'body' => '{}' ); }
         return array( 'code' => 200, 'body' => json_encode( array( 'user' => array( 'id' => TEST_STAFF, 'bot' => false ), 'roles' => array( TEST_STAFF_ROLE ) ) ) );
     }
     if ( preg_match( '~/roles/([0-9]+)$~', $url, $match ) ) {
@@ -174,7 +186,7 @@ function wp_remote_request( $url, $args ): array {
         if ( 'DELETE' === $method ) { $GLOBALS['member_roles'] = array_values( array_diff( $GLOBALS['member_roles'], array( $match[1] ) ) ); }
         return array( 'code' => 204, 'body' => '' );
     }
-    return array( 'code' => 200, 'body' => json_encode( array( 'user' => array( 'id' => TEST_MEMBER ), 'roles' => $GLOBALS['member_roles'] ) ) );
+    return array( 'code' => $GLOBALS['member_http'], 'body' => json_encode( array( 'user' => array( 'id' => TEST_MEMBER ), 'roles' => $GLOBALS['member_roles'], 'joined_at' => $GLOBALS['member_joined_at'] ) ) );
 }
 final class TestItem {
     public function __construct( private int $pid ) {}
@@ -305,6 +317,8 @@ function reset_membership_fixture(): void {
     $GLOBALS['member_roles'] = array( TEST_FREE );
     foreach ( array( 'subscription_failure', 'cancel_failure', 'schedule_failure', 'pending_cancellation', 'free_put_failure', 'subscription_failure_after_cancel', 'reenter_on_vip_put', 'replace_lease_on_vip_put', 'cancel_during_vip_put', 'replace_lease_on_compensating_delete' ) as $key ) { $GLOBALS[ $key ] = false; }
     $GLOBALS['audit_role'] = ''; $GLOBALS['audit_at'] = time() + 1; $GLOBALS['cancellation_date'] = ''; $GLOBALS['nested_requests'] = null;
+    $GLOBALS['member_joined_at'] = ''; $GLOBALS['member_http'] = 200; $GLOBALS['audit_http'] = 200; $GLOBALS['actor_http'] = 200;
+    $GLOBALS['audit_pages'] = null; $GLOBALS['audit_page_calls'] = 0;
 }
 
 // Turning off renewal must preserve a verified, already-paid period.
@@ -422,5 +436,82 @@ $GLOBALS['cancel_during_vip_put'] = true; $GLOBALS['replace_lease_on_compensatin
 TC_Woo_Bridge::sync_user( TEST_USER );
 verify( get_user_meta( TEST_USER, '_tc_woo_owned_roles', true ) === array( TEST_LIFETIME => 1 ), 'Lease loss during compensation preserves replacement worker ownership metadata' );
 verify( str_ends_with( $GLOBALS['options']['_tc_woo_sync_lock_' . TEST_USER] ?? '', ':compensating-replacement' ), 'Compensating worker cannot release the newer worker lease' );
+
+/** A paid member whose previously owned role was lost while outside the guild. */
+function returning_monthly_fixture(): void {
+    reset_membership_fixture(); monthly_fixture( time() - 7200 ); TC_Woo_Bridge::sync_user( TEST_USER );
+    $GLOBALS['meta'][TEST_USER]['_tc_woo_role_granted_at'] = array( 'monthly' => time() - 7200 );
+    $GLOBALS['meta'][TEST_USER]['_tc_woo_role_seen_at'] = array( 'monthly' => time() - 3600 );
+    $GLOBALS['member_roles'] = array( TEST_FREE );
+    $GLOBALS['member_joined_at'] = gmdate( 'Y-m-d\TH:i:s\Z', time() - 1800 );
+    $GLOBALS['requests'] = array();
+}
+
+returning_monthly_fixture(); TC_Woo_Bridge::sync_user( TEST_USER );
+verify( in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ) && ! in_array( TEST_FREE, $GLOBALS['member_roles'], true ), 'Verified paid rejoin restores Monthly and then removes Free' );
+verify( ! $GLOBALS['cancellations'] && empty( get_user_meta( TEST_USER, '_tc_woo_revoked', true ) ), 'Rejoin recovery never cancels payment or creates a moderation cutoff' );
+verify( ! empty( get_user_meta( TEST_USER, '_tc_woo_role_seen_at', true )['monthly'] ), 'Successful paid role confirmation records its latest verified presence' );
+verify( count( mutations() ) === 2 && mutations()[0][0] === 'PUT' && str_ends_with( mutations()[0][1], '/roles/' . TEST_MONTHLY ), 'Rejoin uses the ordinary guarded VIP grant before its Free cleanup' );
+
+// A recent confirmed presence permits recovery even if the original purchase/grant is old.
+returning_monthly_fixture();
+$GLOBALS['meta'][TEST_USER]['_tc_woo_role_granted_at']['monthly'] = time() - 90 * 86400;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ), 'Recent role observation bounds audit coverage for a long-standing paid member' );
+
+foreach ( array( '', 'yesterday', '2026-13-01T00:00:00Z', gmdate( 'Y-m-d\TH:i:s\Z', time() + 3600 ), gmdate( 'Y-m-d\TH:i:s\Z', time() - 7200 ) ) as $joined ) {
+    returning_monthly_fixture(); $GLOBALS['member_joined_at'] = $joined; TC_Woo_Bridge::sync_user( TEST_USER );
+    verify( ! mutations() && get_user_meta( TEST_USER, '_tc_woo_sync_error', true ) === 'vip_role_missing_manual_review_required', 'Missing, malformed, invalid, future or old join date cannot justify restoring VIP' );
+}
+returning_monthly_fixture(); $GLOBALS['meta'][TEST_USER]['_tc_woo_role_seen_at'] = array(); $GLOBALS['meta'][TEST_USER]['_tc_woo_role_granted_at'] = array();
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! mutations(), 'An unknown original grant/presence cannot justify recovery' );
+
+foreach ( array( 403, 429, 500 ) as $code ) {
+    returning_monthly_fixture(); $GLOBALS['audit_http'] = $code; TC_Woo_Bridge::sync_user( TEST_USER );
+    verify( ! mutations() && ! $GLOBALS['cancellations'] && get_user_meta( TEST_USER, '_tc_woo_sync_error', true ) === 'discord_http_' . $code, 'Audit API failure blocks restoration and cancellation for HTTP ' . $code );
+}
+foreach ( array( 404, 403, 429 ) as $code ) {
+    returning_monthly_fixture(); $GLOBALS['member_http'] = $code; TC_Woo_Bridge::sync_user( TEST_USER );
+    verify( ! mutations() && ! $GLOBALS['cancellations'], 'An absent, forbidden or rate-limited member read never grants roles or cancels billing' );
+}
+
+returning_monthly_fixture(); $GLOBALS['audit_role'] = TEST_MONTHLY; $GLOBALS['actor_http'] = 403;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! mutations() && ! $GLOBALS['cancellations'], 'An unavailable removal actor cannot be treated as no moderation' );
+returning_monthly_fixture(); $GLOBALS['audit_role'] = TEST_MONTHLY;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( $GLOBALS['cancellations'] === array( 11 ) && ! in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ), 'Verified recent Staff removal still overrides paid rejoin recovery' );
+returning_monthly_fixture(); $GLOBALS['audit_role'] = TEST_MONTHLY; $GLOBALS['audit_at'] = time() - 2400;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! mutations() && ! $GLOBALS['cancellations'] && get_user_meta( TEST_USER, '_tc_woo_sync_error', true ) === 'discord_rejoin_moderation_review', 'Older moderation blocks rejoin recovery for review without newly cancelling billing' );
+returning_monthly_fixture();
+$GLOBALS['meta'][TEST_USER]['_tc_woo_role_seen_at']['monthly'] = time() - 50 * 86400;
+$GLOBALS['meta'][TEST_USER]['_tc_woo_role_granted_at']['monthly'] = time() - 60 * 86400;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! mutations() && get_user_meta( TEST_USER, '_tc_woo_sync_error', true ) === 'discord_audit_history_incomplete', 'A history gap outside Discord retention requires review' );
+
+// A full audit page must be followed until the relevant interval is completely covered.
+$noise = static function( int $age, int $count = 50 ): array {
+    $entries = array();
+    for ( $n = 0; $n < $count; ++$n ) { $entries[] = array( 'id' => (string) ( ( time() - $age - 1420070400 ) * 1000 * 4194304 + 100 - $n ), 'target_id' => '888888888888888888', 'changes' => array() ); }
+    return $entries;
+};
+returning_monthly_fixture(); $GLOBALS['audit_pages'] = array( $noise( 100 ), $noise( 3700, 1 ) );
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ) && $GLOBALS['audit_page_calls'] === 2, 'Paginated audit coverage permits verified rejoin recovery' );
+returning_monthly_fixture(); $GLOBALS['audit_pages'] = array( $noise( 100 ), $noise( 200 ), $noise( 300 ), $noise( 400 ) );
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! mutations() && get_user_meta( TEST_USER, '_tc_woo_sync_error', true ) === 'discord_audit_history_incomplete', 'Bounded incomplete audit coverage never blindly restores VIP' );
+
+returning_monthly_fixture(); $GLOBALS['subscriptions'][11]->post_status = 'arraysubs-cancelled';
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ) && in_array( TEST_FREE, $GLOBALS['member_roles'], true ) && ! $GLOBALS['cancellations'], 'Returning after the paid subscription ended cannot restore Monthly' );
+returning_monthly_fixture(); $GLOBALS['subscription_failure'] = true;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! mutations(), 'Unknown subscription state blocks rejoin role writes' );
+returning_monthly_fixture(); $GLOBALS['cancel_during_vip_put'] = true;
+TC_Woo_Bridge::sync_user( TEST_USER );
+verify( ! in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ) && get_user_meta( TEST_USER, '_tc_woo_sync_error', true ) === 'entitlement_changed_during_grant', 'Rejoin restoration uses the existing in-flight payment recheck and compensation' );
 
 echo 'Woo role lifecycle: ' . $GLOBALS['assertions'] . " assertions PASS (in-memory providers, no HTTP or DB).\n";

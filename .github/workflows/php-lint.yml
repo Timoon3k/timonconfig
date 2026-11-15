@@ -31,5 +31,9 @@ jobs:
         run: php tests/woo-discord-moderation-integration.php
       - name: Paid membership and Discord role lifecycle regression
         run: php tests/woo-role-lifecycle-integration.php
+      - name: Manual Monthly and paid subscription priority
+        run: php tests/woo-manual-monthly-integration.php
+      - name: Owner audit import and Discord-only manual expiry
+        run: php tests/manual-monthly-service.php
       - name: Check whitespace errors
         run: git diff --check origin/main...HEAD

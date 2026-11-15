@@ -136,6 +136,9 @@ final class TC_Config_Content {
             $status = TC_Discord::status();
             $tiers = array( 'free' => array( 'free', 'monthly', 'lifetime' ), 'monthly' => array( 'monthly', 'lifetime' ), 'lifetime' => array( 'lifetime' ) );
             if ( ! in_array( $status['state'] ?? '', $tiers[ $level ], true ) ) { return new WP_Error( 'tc_content_denied', 'Your verified membership does not currently include this content.', array( 'status' => 403 ) ); }
+            if ( class_exists( 'TC_Woo_Bridge' ) && false === TC_Woo_Bridge::access_constraint( $level, get_current_user_id() ) ) {
+                return new WP_Error( 'tc_content_denied', 'Your verified membership does not currently include this content.', array( 'status' => 403 ) );
+            }
         }
         $content = (string) get_post_meta( $id, '_tc_' . $kind . '_content', true );
         $html = 'guide' === $kind ? wpautop( self::sanitize_guide( $content ) ) : '<pre><code>' . esc_html( self::sanitize_values( $content ) ) . '</code></pre>';

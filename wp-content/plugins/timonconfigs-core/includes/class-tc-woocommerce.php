@@ -2,7 +2,7 @@
 /**
  * WooCommerce + ArraySubs are the ONLY payment source of truth. This class never creates or
  * captures charges; it reconciles independently verified paid WooCommerce data
- * with only the Discord roles this installation actually assigned.
+ * with its assigned Discord roles and separately verified, finite Owner grants.
  *
  * @package TimonConfigs_Core
  */
@@ -14,6 +14,7 @@ final class TC_Woo_Bridge {
     private const OWNED = '_tc_woo_owned_roles';
     private const REVOKED = '_tc_woo_revoked';
     private const ROLE_GRANTED_AT = '_tc_woo_role_granted_at';
+    private const ROLE_SEEN_AT = '_tc_woo_role_seen_at';
     private const TOKEN = 'TIMONCONFIGS_WOO_DISCORD_BOT_TOKEN';
 
     public static function init(): void {
@@ -24,6 +25,7 @@ final class TC_Woo_Bridge {
         add_action( 'init', array( __CLASS__, 'schedule' ), 20 );
         add_action( 'tc_woo_reconcile', array( __CLASS__, 'reconcile' ) );
         add_action( 'tc_woo_sync_one', array( __CLASS__, 'sync_user' ), 10, 1 );
+        add_action( 'tc_manual_monthly_changed', array( __CLASS__, 'queue_manual_monthly' ), 10, 1 );
         add_action( 'woocommerce_payment_complete', array( __CLASS__, 'order_paid' ) );
         add_filter( 'woocommerce_get_return_url', array( __CLASS__, 'order_return_url' ), 50, 2 );
         add_action( 'admin_post_tc_woo_cancel_monthly', array( __CLASS__, 'cancel_monthly' ) );
@@ -308,9 +310,11 @@ final class TC_Woo_Bridge {
         wp_safe_redirect( home_url( '/account/?tc_cancel=' . $result ), 303 ); exit;
     }
 
-    private static function track( int $uid ): void {
+    public static function queue_manual_monthly( int $uid ): void { self::track( $uid, false ); }
+
+    private static function track( int $uid, bool $paid_customer = true ): void {
         if ( $uid && self::linked_discord( $uid ) ) {
-            update_user_meta( $uid, self::TRACKED, '1' );
+            if ( $paid_customer ) { update_user_meta( $uid, self::TRACKED, '1' ); }
             if ( function_exists( 'as_enqueue_async_action' ) ) {
                 if ( ! function_exists( 'as_has_scheduled_action' ) ||
                      ! as_has_scheduled_action( 'tc_woo_sync_one', array( $uid ), 'timonconfigs' ) ) {
@@ -474,12 +478,39 @@ final class TC_Woo_Bridge {
         $access['unknown'] = $monthly['unknown'];
         return $access;
     }
-    /** Woo purchase state cannot be bypassed by a stale Discord role. */
+    private static function manual_monthly( int $uid ): ?array {
+        return class_exists( 'TC_Manual_Monthly' ) ? TC_Manual_Monthly::status( $uid ) : null;
+    }
+    /** Manual access is independent of orders, renewals and the billing UI. */
+    private static function effective_access( int $uid ): array {
+        $access = self::paid_access( $uid );
+        $manual = self::manual_monthly( $uid );
+        $access['manual_managed'] = null !== $manual;
+        $access['paid_monthly'] = $access['monthly'];
+        if ( ! empty( $manual['active'] ) ) {
+            $access['monthly'] = true;
+            $access['monthly_until'] = max( $access['monthly_until'], (int) $manual['until'] );
+        }
+        return $access;
+    }
+    private static function refresh_manual_monthly( int $uid, bool $discover = false ): bool {
+        if ( null === self::manual_monthly( $uid ) &&
+             ( ! $discover || ! class_exists( 'TC_Manual_Monthly' ) || ! TC_Manual_Monthly::is_configured() ) ) { return true; }
+        if ( TC_Manual_Monthly::refresh_member( $uid ) ) { return true; }
+        update_user_meta( $uid, '_tc_woo_sync_error', 'manual_monthly_audit_pending' );
+        return false;
+    }
+    /** A stale Discord role cannot bypass a paid or proven manual expiry. */
     public static function access_constraint( string $tier, int $uid ): ?bool {
-        if ( '1' !== get_user_meta( $uid, self::TRACKED, true ) ) { return null; } // Preserve externally granted / historical roles.
         if ( ! in_array( $tier, array( 'monthly', 'lifetime' ), true ) ) { return null; }
+        $tracked = '1' === get_user_meta( $uid, self::TRACKED, true );
+        $manual = self::manual_monthly( $uid );
+        if ( ! $tracked && ( null === $manual || 'lifetime' === $tier ) ) { return null; }
         $a = self::paid_access( $uid );
-        return 'lifetime' === $tier ? $a['lifetime'] : ( $a['lifetime'] || ( empty( $a['unknown'] ) && $a['monthly'] ) );
+        if ( $a['lifetime'] || ( 'monthly' === $tier && ( ( empty( $a['unknown'] ) && $a['monthly'] ) || ! empty( $manual['active'] ) ) ) ) { return true; }
+        // An untracked external Lifetime grant is independent of a Monthly gift.
+        if ( ! $tracked && class_exists( 'TC_Discord' ) && 'lifetime' === ( TC_Discord::status( $uid )['state'] ?? '' ) ) { return null; }
+        return false;
     }
     private static function discord_api( string $method, string $path ): array|WP_Error {
         $token = self::bot_token();
@@ -534,36 +565,74 @@ final class TC_Woo_Bridge {
         }
         return $manage;
     }
-    /** Discord audit-verified Staff/Owner manual role removal; never infer the actor from a missing role. */
-    private static function staff_removed_role( string $guild, string $discord_id, string $role, int $after = 0 ): bool {
-        $audit = self::discord_api( 'GET', '/guilds/' . rawurlencode( $guild ) . '/audit-logs?action_type=25&limit=50' );
-        if ( is_wp_error( $audit ) || ! is_array( $audit['audit_log_entries'] ?? null ) ) { return false; }
+    /** A newer, strictly parsed Discord join can explain a role lost while outside the server. */
+    private static function rejoined_at( array $member, int $last_present ): int {
+        $stamp = $member['joined_at'] ?? null;
+        if ( $last_present < 1 || ! is_string( $stamp ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/D', $stamp ) ) { return 0; }
+        try { $date = new \DateTimeImmutable( $stamp ); }
+        catch ( \Throwable $e ) { return 0; }
+        $errors = \DateTimeImmutable::getLastErrors();
+        if ( is_array( $errors ) && ( $errors['warning_count'] || $errors['error_count'] ) ) { return 0; }
+        $joined = $date->getTimestamp();
+        return $joined > $last_present && $joined <= time() ? $joined : 0;
+    }
+
+    /**
+     * True proves a recent Staff/Owner removal. False proves none in the checked window.
+     * Restoration also requires complete audit coverage since the last confirmed role presence.
+     * Older moderation blocks restoration for review without newly cancelling paid billing.
+     */
+    private static function staff_removed_role( string $guild, string $discord_id, string $role, int $after = 0, ?int $restore_after = null ): bool|WP_Error {
+        $recent = time() - 900;
+        $since = null === $restore_after ? $recent : $restore_after;
+        if ( null !== $restore_after && $since < time() - 45 * 86400 ) { return new WP_Error( 'discord_audit_history_incomplete', 'Previous role history needs review.' ); }
         $settings = self::discord_config();
-        foreach ( $audit['audit_log_entries'] as $entry ) {
-            if ( ! is_array( $entry ) || (string) ( $entry['target_id'] ?? '' ) !== $discord_id ) { continue; }
-            $event_id = (string) ( $entry['id'] ?? '' );
-            if ( ! self::snowflake( $event_id ) ) { continue; }
-            $event_time = intdiv( (int) $event_id, 4194304 ) / 1000 + 1420070400;
-            if ( $event_time < time() - 900 || $event_time > time() + 60 ) { continue; }
-            // A removal preceding the newest grant must never revoke a new purchase.
-            if ( $event_time <= $after ) { continue; }
-            $removed = false;
-            foreach ( $entry['changes'] ?? array() as $change ) {
-                if ( ( $change['key'] ?? '' ) !== '$remove' ) { continue; }
-                foreach ( $change['new_value'] ?? array() as $removed_role ) {
-                    if ( (string) ( $removed_role['id'] ?? '' ) === $role ) { $removed = true; }
+        $before = '';
+        for ( $page = 0; $page < ( null === $restore_after ? 1 : 4 ); ++$page ) {
+            $audit = self::discord_api( 'GET', '/guilds/' . rawurlencode( $guild ) . '/audit-logs?action_type=25&limit=50' . ( $before ? '&before=' . rawurlencode( $before ) : '' ) );
+            if ( is_wp_error( $audit ) ) { return $audit; }
+            if ( ! is_array( $audit['audit_log_entries'] ?? null ) || count( $audit['audit_log_entries'] ) > 50 ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+            $entries = $audit['audit_log_entries']; $oldest = PHP_INT_MAX; $oldest_id = '';
+            foreach ( $entries as $entry ) {
+                $event_id = is_array( $entry ) && is_string( $entry['id'] ?? null ) ? $entry['id'] : '';
+                if ( ! self::snowflake( $event_id ) ) {
+                    if ( null !== $restore_after ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+                    continue;
+                }
+                $event_time = intdiv( (int) $event_id, 4194304 ) / 1000 + 1420070400;
+                if ( null !== $restore_after && $event_time > time() + 60 ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+                if ( $event_time < $oldest || ( $event_time === $oldest && (int) $event_id < (int) $oldest_id ) ) { $oldest = $event_time; $oldest_id = $event_id; }
+                if ( $event_time < $since || $event_time > time() + 60 || $event_time <= $after || ( $entry['target_id'] ?? null ) !== $discord_id ) { continue; }
+                if ( ! is_array( $entry['changes'] ?? null ) ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+                $removed = false;
+                foreach ( $entry['changes'] as $change ) {
+                    if ( ! is_array( $change ) ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+                    if ( ( $change['key'] ?? '' ) !== '$remove' ) { continue; }
+                    if ( ! is_array( $change['new_value'] ?? null ) ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+                    foreach ( $change['new_value'] as $removed_role ) {
+                        if ( ! is_array( $removed_role ) || ! self::snowflake( $removed_role['id'] ?? null ) ) { return new WP_Error( 'discord_audit_unverified', 'Role history is unavailable.' ); }
+                        if ( $removed_role['id'] === $role ) { $removed = true; }
+                    }
+                }
+                if ( ! $removed ) { continue; }
+                $actor = $entry['user_id'] ?? null;
+                if ( ! self::snowflake( $actor ) ) { return new WP_Error( 'discord_actor_unverified', 'Role history actor is unavailable.' ); }
+                if ( $actor === $discord_id ) { continue; }
+                $staff = self::discord_api( 'GET', '/guilds/' . rawurlencode( $guild ) . '/members/' . rawurlencode( $actor ) );
+                if ( is_wp_error( $staff ) ) { return $staff; }
+                if ( ! is_array( $staff['roles'] ?? null ) || ( $staff['user']['id'] ?? null ) !== $actor ) { return new WP_Error( 'discord_actor_unverified', 'Role history actor is unavailable.' ); }
+                foreach ( $staff['roles'] as $staff_role ) { if ( ! self::snowflake( $staff_role ) ) { return new WP_Error( 'discord_actor_unverified', 'Role history actor is unavailable.' ); } }
+                if ( ! empty( $staff['user']['bot'] ) ) { continue; }
+                $power = array_filter( array( $settings['owner_role'] ?? '', $settings['staff_role'] ?? '' ) );
+                if ( array_intersect( array_map( 'strval', $staff['roles'] ), $power ) ) {
+                    return $event_time >= $recent ? true : new WP_Error( 'discord_rejoin_moderation_review', 'An earlier moderator change needs review.' );
                 }
             }
-            if ( ! $removed ) { continue; }
-            $actor = (string) ( $entry['user_id'] ?? '' );
-            if ( ! self::snowflake( $actor ) || $actor === $discord_id ) { continue; }
-            $staff = self::discord_api( 'GET', '/guilds/' . rawurlencode( $guild ) . '/members/' . rawurlencode( $actor ) );
-            if ( is_wp_error( $staff ) || ! is_array( $staff['roles'] ?? null ) ||
-                 ! empty( $staff['user']['bot'] ) ) { continue; }
-            $power = array_filter( array( $settings['owner_role'] ?? '', $settings['staff_role'] ?? '' ) );
-            if ( array_intersect( array_map( 'strval', $staff['roles'] ), $power ) ) { return true; }
+            if ( null === $restore_after || count( $entries ) < 50 || $oldest <= $since ) { return false; }
+            if ( ! $oldest_id || $oldest_id === $before ) { break; }
+            $before = $oldest_id;
         }
-        return false;
+        return new WP_Error( 'discord_audit_history_incomplete', 'Previous role history needs review.' );
     }
 
     /** Stop recurring charges where ArraySubs can safely retire the subscription. Preserve orders and payments. */
@@ -646,31 +715,56 @@ final class TC_Woo_Bridge {
         if ( is_wp_error( $member ) || ! is_array( $member['roles'] ?? null ) || (string) ( $member['user']['id'] ?? '' ) !== $id ) {
             update_user_meta( $uid, '_tc_woo_sync_error', is_wp_error( $member ) ? $member->get_error_code() : 'member_unverified' ); return;
         }
+        if ( ! self::refresh_manual_monthly( $uid ) || ! self::owns_sync( $uid, $lease ) ) { return; }
         $present = array_fill_keys( array_map( 'strval', $member['roles'] ), true );
         $role_changed = false; $free_attempted = false;
         $owned = get_user_meta( $uid, self::OWNED, true ); $owned = is_array( $owned ) ? $owned : array();
-        $wanted = self::paid_access( $uid );
+        $seen = get_user_meta( $uid, self::ROLE_SEEN_AT, true ); $seen = is_array( $seen ) ? $seen : array();
+        $wanted = self::effective_access( $uid );
         if ( ! self::owns_sync( $uid, $lease ) ) { return; }
         if ( ! empty( $wanted['unknown'] ) ) { update_user_meta( $uid, '_tc_woo_sync_error', 'arraysubs_read_failed' ); return; }
+        if ( ! $wanted['manual_managed'] && get_user_meta( $uid, '_tc_woo_manual_owned', true ) ) {
+            unset( $owned[ $roles['monthly'] ] );
+            delete_user_meta( $uid, '_tc_woo_manual_owned' );
+            update_user_meta( $uid, self::OWNED, $owned );
+        }
         foreach ( $roles as $plan => $role ) {
             if ( ! self::owns_sync( $uid, $lease ) ) { return; }
             $exists = isset( $present[ $role ] ); $is_owned = ! empty( $owned[ $role ] );
+            if ( $exists && $is_owned && ! empty( $wanted[ $plan ] ) ) {
+                $seen[ $plan ] = time();
+                update_user_meta( $uid, self::ROLE_SEEN_AT, $seen );
+            }
             if ( ! $exists && $is_owned ) {
                 // A previous TimonConfigs grant disappeared. Never blindly restore it.
                 // Only a verified Discord audit entry from Staff/Owner triggers cancellation.
                 $grants = get_user_meta( $uid, self::ROLE_GRANTED_AT, true );
                 $last_grant = is_array( $grants ) ? absint( $grants[ $plan ] ?? 0 ) : 0;
-                if ( self::staff_removed_role( $guild, $id, $role, $last_grant ) ) {
+                $last_present = max( $last_grant, absint( $seen[ $plan ] ?? 0 ) );
+                $rejoined = self::rejoined_at( $member, $last_present );
+                $removal = self::staff_removed_role( $guild, $id, $role, $last_grant, $rejoined ? $last_present : null );
+                if ( is_wp_error( $removal ) ) {
+                    update_user_meta( $uid, '_tc_woo_sync_error', $removal->get_error_code() ); return;
+                }
+                if ( true === $removal ) {
                     if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                     self::record_manual_revocation( $uid, $plan );
                     if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                     unset( $owned[ $role ] );
                     $is_owned = false;
-                    $wanted = self::paid_access( $uid );
+                    $wanted = self::effective_access( $uid );
                     if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                     if ( ! empty( $wanted['unknown'] ) ) {
                         update_user_meta( $uid, self::OWNED, $owned );
                         update_user_meta( $uid, '_tc_woo_sync_error', 'arraysubs_read_failed' ); return;
+                    }
+                } elseif ( $rejoined ) {
+                    // A verified rejoin lost the old role. Reacquire it only through the normal
+                    // paid-state/lease-guarded grant path below; never infer a payment from joining.
+                    unset( $owned[ $role ] ); $is_owned = false;
+                    if ( ! self::owns_sync( $uid, $lease ) ) { return; }
+                    if ( ! update_user_meta( $uid, self::OWNED, $owned ) ) {
+                        update_user_meta( $uid, '_tc_woo_sync_error', 'owned_marker_write_failed' ); return;
                     }
                 } else {
                     update_user_meta( $uid, '_tc_woo_sync_error', 'vip_role_missing_manual_review_required' );
@@ -682,7 +776,7 @@ final class TC_Woo_Bridge {
             // but preserve an owned Monthly badge until its own period ends.
             if ( 'monthly' === $plan && $wanted['lifetime'] && ! $wanted['monthly'] ) { $need = false; }
             if ( $need && ! $exists ) {
-                $fresh = self::paid_access( $uid );
+                $fresh = self::effective_access( $uid );
                 if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                 if ( ! empty( $fresh['unknown'] ) || ! $fresh[ $plan ] ) { continue; }
                 $owned[ $role ] = 1;
@@ -694,7 +788,7 @@ final class TC_Woo_Bridge {
                 if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                 if ( is_wp_error( $resp ) ) { unset( $owned[ $role ] ); update_user_meta( $uid, self::OWNED, $owned ); update_user_meta( $uid, '_tc_woo_sync_error', $resp->get_error_code() ); continue; }
                 // An entitlement may have changed while the remote PUT was in flight.
-                $after_grant = self::paid_access( $uid );
+                $after_grant = self::effective_access( $uid );
                 if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                 if ( ! empty( $after_grant['unknown'] ) || ! $after_grant[ $plan ] ) {
                     $undo = self::role_change( $uid, $lease, 'DELETE', $path . '/roles/' . rawurlencode( $role ) );
@@ -708,21 +802,36 @@ final class TC_Woo_Bridge {
                 $present[ $role ] = true; $role_changed = true;
                 $granted = get_user_meta( $uid, self::ROLE_GRANTED_AT, true );
                 $granted = is_array( $granted ) ? $granted : array();
+                if ( 'monthly' === $plan && ! empty( $after_grant['manual_managed'] ) && empty( $after_grant['paid_monthly'] ) ) {
+                    update_user_meta( $uid, '_tc_woo_manual_owned', '1' );
+                }
                 $granted[ $plan ] = $grant_started;
                 update_user_meta( $uid, self::ROLE_GRANTED_AT, $granted );
-            } elseif ( ! $need && $exists && $is_owned ) {
-                $fresh = self::paid_access( $uid );
+                $seen[ $plan ] = $grant_started;
+                update_user_meta( $uid, self::ROLE_SEEN_AT, $seen );
+            } elseif ( ! $need && $exists && ( $is_owned || ( 'monthly' === $plan && $wanted['manual_managed'] ) ) ) {
+                // A new Owner grant may not have been imported yet, including during initial backfill.
+                if ( 'monthly' === $plan && ( ! self::refresh_manual_monthly( $uid, true ) || ! self::owns_sync( $uid, $lease ) ) ) { return; }
+                $fresh = self::effective_access( $uid );
                 if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                 if ( ! empty( $fresh['unknown'] ) || $fresh[ $plan ] || ( 'monthly' === $plan && $fresh['lifetime'] && $fresh['monthly'] ) ) { continue; }
+                $manual_expiry = 'monthly' === $plan && $fresh['manual_managed'];
+                if ( $manual_expiry && ! $fresh['lifetime'] && ! isset( $present[ $roles['lifetime'] ] ) &&
+                     ( ! self::snowflake( $free_role ) || in_array( $free_role, $roles, true ) ) ) {
+                    update_user_meta( $uid, '_tc_woo_sync_error', 'manual_monthly_free_unconfigured' ); return;
+                }
                 // Add the fallback before removing the last paid role, when possible.
-                if ( ! $fresh['monthly'] && ! $fresh['lifetime'] && self::snowflake( $free_role ) &&
+                if ( ! $fresh['monthly'] && ! $fresh['lifetime'] && ! ( $manual_expiry && isset( $present[ $roles['lifetime'] ] ) ) && self::snowflake( $free_role ) &&
                      ! in_array( $free_role, $roles, true ) && ! isset( $present[ $free_role ] ) ) {
                     $free_attempted = true;
                     $fallback = self::role_change( $uid, $lease, 'PUT', $path . '/roles/' . rawurlencode( $free_role ) );
                     if ( ! self::owns_sync( $uid, $lease ) ) { return; }
-                    if ( is_wp_error( $fallback ) ) { update_user_meta( $uid, '_tc_woo_sync_error', $fallback->get_error_code() ); }
+                    if ( is_wp_error( $fallback ) ) {
+                        update_user_meta( $uid, '_tc_woo_sync_error', $fallback->get_error_code() );
+                        if ( $manual_expiry ) { return; }
+                    }
                     else { $present[ $free_role ] = true; $role_changed = true; }
-                    $fresh = self::paid_access( $uid );
+                    $fresh = self::effective_access( $uid );
                     if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                     if ( ! empty( $fresh['unknown'] ) ) {
                         update_user_meta( $uid, self::OWNED, $owned );
@@ -731,16 +840,24 @@ final class TC_Woo_Bridge {
                     }
                     if ( $fresh[ $plan ] ) { continue; }
                 }
+                if ( 'monthly' === $plan ) {
+                    if ( ! self::refresh_manual_monthly( $uid, true ) || ! self::owns_sync( $uid, $lease ) ) { return; }
+                    $fresh = self::effective_access( $uid );
+                    if ( ! self::owns_sync( $uid, $lease ) ) { return; }
+                    if ( ! empty( $fresh['unknown'] ) ) { update_user_meta( $uid, '_tc_woo_sync_error', 'arraysubs_read_failed' ); return; }
+                    if ( ( $manual_expiry && ! $fresh['manual_managed'] ) || $fresh['monthly'] ) { continue; }
+                }
                 $resp = self::role_change( $uid, $lease, 'DELETE', $path . '/roles/' . rawurlencode( $role ) );
                 if ( ! self::owns_sync( $uid, $lease ) ) { return; }
                 if ( is_wp_error( $resp ) ) { update_user_meta( $uid, '_tc_woo_sync_error', $resp->get_error_code() ); continue; }
                 unset( $owned[ $role ] ); unset( $present[ $role ] ); $role_changed = true;
+                if ( 'monthly' === $plan ) { delete_user_meta( $uid, '_tc_woo_manual_owned' ); }
             }
-            // Pre-existing, externally granted Discord roles are never adopted
-            // or deleted by our service, even if there is no paid Woo access.
+            // Unproven external roles remain untouched. A proven Owner Monthly period
+            // has its own expiry, independently of paid role ownership.
         }
         if ( ! self::owns_sync( $uid, $lease ) ) { return; }
-        $wanted = self::paid_access( $uid );
+        $wanted = self::effective_access( $uid );
         if ( ! self::owns_sync( $uid, $lease ) ) { return; }
         if ( ! empty( $wanted['unknown'] ) ) {
             update_user_meta( $uid, self::OWNED, $owned );
@@ -752,7 +869,7 @@ final class TC_Woo_Bridge {
         if ( self::snowflake( $free_role ) && $free_role !== $settings['monthly_role'] &&
              $free_role !== $settings['lifetime_role'] ) {
             $has_verified_vip = ( isset( $present[ $settings['monthly_role'] ] ) && ! empty( $wanted['monthly'] ) ) ||
-                                ( isset( $present[ $settings['lifetime_role'] ] ) && ! empty( $wanted['lifetime'] ) );
+                                ( isset( $present[ $settings['lifetime_role'] ] ) && ( ! empty( $wanted['lifetime'] ) || $wanted['manual_managed'] ) );
             if ( $has_verified_vip && isset( $present[ $free_role ] ) ) {
                 $response = self::role_change( $uid, $lease, 'DELETE', $path . '/roles/' . rawurlencode( $free_role ) );
                 if ( is_wp_error( $response ) ) { update_user_meta( $uid, '_tc_woo_sync_error', $response->get_error_code() ); }
@@ -814,7 +931,14 @@ final class TC_Woo_Bridge {
         } elseif ( isset( $_GET['tc_payment'] ) ) {
             $message = 'Payment returned. Your Discord VIP role appears after Stripe or PayPal confirms the order. Refresh your roles if needed.';
         }
+        $manual = self::manual_monthly( $uid );
+        if ( empty( $access['unknown'] ) && ! $access['monthly'] && ! $access['lifetime'] && ! empty( $manual['active'] ) ) {
+            $title = 'VIP Monthly — Owner-granted access';
+        }
         $html = '<section class="tc-member-management"><h2>My membership</h2><p><strong>' . esc_html( $title ) . '</strong></p><p>' . esc_html( $status ) . '</p>';
+        if ( ! empty( $manual['active'] ) ) {
+            $html .= '<p>Owner-granted Monthly access until ' . esc_html( wp_date( 'j M Y', (int) $manual['until'] ) ) . '. This period is separate from paid subscriptions.</p>';
+        }
         if ( $message ) { $html .= '<p role="status">' . esc_html( $message ) . '</p>'; }
         // Lifetime does not cancel an existing Monthly agreement. Keep its controls available.
         try {
@@ -883,6 +1007,10 @@ final class TC_Woo_Bridge {
         echo '<p>Bot token: add <code>define(\'TIMONCONFIGS_WOO_DISCORD_BOT_TOKEN\', \'YOUR_TOKEN\');</code> privately to wp-config.php. Existing live token constant is temporarily supported. Never put secrets in GitHub.</p>';
         echo '<p>Use the existing Discord membership settings for Guild, Monthly and Lifetime role IDs. Keep the bot role above VIP roles with Manage Roles permission. The role remover never deletes unowned/external roles.</p>';
         echo '<p>Configure guest checkout OFF in WooCommerce. For recurring PayPal use PayPal (ArraySubs). For recurring Stripe use WooCommerce Stripe Gateway with the ArraySubs Config tab. Keep Action Scheduler / WP-Cron running.</p>';
+        if ( class_exists( 'TC_Manual_Monthly' ) ) {
+            $manual = TC_Manual_Monthly::diagnostics();
+            echo '<h2>Owner-granted Monthly — 30 days</h2><p>Verified Owner grants expire 30 days after their Discord audit event, including members without website accounts. Paid memberships retain their own validity.</p><p><strong>Manual role audit:</strong> ' . esc_html( wp_json_encode( $manual ) ) . '</p>';
+        }
         echo '<p><strong>Last Woo reconciliation:</strong> ' . esc_html( wp_next_scheduled( 'tc_woo_reconcile' ) ? wp_date( 'Y-m-d H:i:s T', wp_next_scheduled( 'tc_woo_reconcile' ) ) : 'not scheduled yet' ) . '</p></div>';
     }
 }
