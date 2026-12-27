@@ -30,7 +30,7 @@ Członek z trwającą subskrypcją widzi w panelu datę końca opłaconego okres
 
 ## Śnieg i czapka
 
-Śnieg pada na całej stronie i nie zasłania klikania. Każdy może go wyłączyć w stopce. Nie pada u osób z ograniczonymi animacjami w systemie. Czapka jest nakładką na logo w nagłówku, więc plik logo się nie zmienia.
+Śnieg ma te same parametry co na majewskitomasz.pl: drobne kropki, 80 na ekran (45 na telefonie), bardzo wolny ruch razem ze stroną. Nie zasłania klikania. Każdy może go wyłączyć w stopce. Nie pada u osób z ograniczonymi animacjami w systemie. Czapka jest nakładką na logo w nagłówku, więc plik logo się nie zmienia.
 
 Po sezonie: **Wygląd → Dostosuj → TimonConfigs site content**, odznacz śnieg i czapkę, wyczyść pamięć podręczną.
 

@@ -589,6 +589,40 @@
 		", and": " y",
 		"page.": ".",
 		"LEGAL": "INFORMACIÓN LEGAL",
+		"APEX LEGENDS CONFIGS • XIM MATRIX • CRONUS ZEN": "CONFIGS DE APEX LEGENDS • XIM MATRIX • CRONUS ZEN",
+		"Find Your Perfect Apex Legends Config.": "Encuentra tu config perfecta para Apex Legends.",
+		"Secure Downloads": "Descargas seguras",
+		"Config Updates": "Actualizaciones de configs",
+		"Discord Support": "Soporte en Discord",
+		"Access to 250+ unique VIP scripts. Library valued at €10,000 by TimonConfigs.": "Acceso a más de 250 scripts VIP únicos. Biblioteca valorada en 10.000 € por TimonConfigs.",
+		"Join our Discord community to explore Apex Legends configs for XIM Matrix and Cronus Zen, discover Free and VIP options, and get setup guidance and updates.": "Únete a nuestra comunidad de Discord: configs de Apex Legends para XIM Matrix y Cronus Zen, gratuitas y VIP, además de ayuda con el setup y novedades.",
+		"Apex Legends — Video Showcase": "Apex Legends — vídeos",
+		"Posts pagination": "Paginación",
+		"We value your privacy": "Valoramos tu privacidad",
+		"We use cookies to enhance your browsing experience, serve personalised ads or content, and analyse our traffic. By clicking \"Accept All\", you consent to our use of cookies.": "Usamos cookies para mejorar tu navegación, mostrar anuncios o contenidos personalizados y analizar nuestro tráfico. Al hacer clic en «Aceptar todo», consientes el uso de cookies.",
+		"Customise": "Personalizar",
+		"Reject All": "Rechazar todo",
+		"Accept All": "Aceptar todo",
+		"Save My Preferences": "Guardar mis preferencias",
+		"Consent Preferences": "Preferencias de consentimiento",
+		"Customise Consent Preferences": "Personalizar el consentimiento",
+		"Revisit consent button": "Revisar el consentimiento",
+		"We use cookies to help you navigate efficiently and perform certain functions. You will find detailed information about all cookies under each consent category below.": "Usamos cookies para ayudarte a navegar con facilidad y realizar ciertas funciones. Encontrarás información detallada sobre todas las cookies en cada categoría.",
+		"The cookies that are categorised as \"Necessary\" are stored on your browser as they are essential for enabling the basic functionalities of the site. ...": "Las cookies de la categoría «Necesarias» se guardan en tu navegador porque son esenciales para las funciones básicas del sitio. ...",
+		"Show more": "Mostrar más",
+		"Show less": "Mostrar menos",
+		"Necessary": "Necesarias",
+		"Always Active": "Siempre activas",
+		"Necessary cookies are required to enable the basic features of this site, such as providing secure log-in or adjusting your consent preferences. These cookies do not store any personally identifiable data.": "Las cookies necesarias permiten las funciones básicas del sitio, como el inicio de sesión seguro o el ajuste de tu consentimiento. No guardan datos que permitan identificarte.",
+		"No cookies to display.": "No hay cookies que mostrar.",
+		"Functional": "Funcionales",
+		"Functional cookies help perform certain functionalities like sharing the content of the website on social media platforms, collecting feedback, and other third-party features.": "Las cookies funcionales permiten, por ejemplo, compartir contenido en redes sociales, recoger opiniones y usar funciones de terceros.",
+		"Analytics": "Analíticas",
+		"Analytical cookies are used to understand how visitors interact with the website. These cookies help provide information on metrics such as the number of visitors, bounce rate, traffic source, etc.": "Las cookies analíticas ayudan a entender cómo se usa el sitio: número de visitantes, tasa de rebote, origen del tráfico, etc.",
+		"Performance": "Rendimiento",
+		"Performance cookies are used to understand and analyse the key performance indexes of the website which helps in delivering a better user experience for the visitors.": "Las cookies de rendimiento permiten analizar los indicadores clave del sitio para ofrecer una mejor experiencia.",
+		"Advertisement": "Publicidad",
+		"Advertisement cookies are used to provide visitors with customised advertisements based on the pages you visited previously and to analyse the effectiveness of the ad campaigns.": "Las cookies publicitarias sirven para mostrar anuncios según las páginas visitadas y medir la eficacia de las campañas.",
 		"Enter your coupon code": "Introduce tu código de cupón",
 		"Coupon:": "Cupón:",
 		"Account and billing details": "Cuenta y datos de pago",
@@ -697,6 +731,30 @@
 		[
 			"^(?:Billing )?(.+) is a required field\\.$",
 			"$1 es un campo obligatorio."
+		],
+		[
+			"^Log in: (.+)$",
+			"Iniciar sesión: $1"
+		],
+		[
+			"^See VIP Lifetime: (.+)$",
+			"Ver VIP Lifetime: $1"
+		],
+		[
+			"^Download: (.+)$",
+			"Descargar: $1"
+		],
+		[
+			"^(.+) — Available now$",
+			"$1 — disponible"
+		],
+		[
+			"^Gameplay Video (\\d+)$",
+			"Vídeo de gameplay $1"
+		],
+		[
+			"^Page (\\d+)$",
+			"Página $1"
 		]
 	]
 }

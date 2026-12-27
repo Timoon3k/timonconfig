@@ -2,7 +2,7 @@
 /** Reusable brand wordmark. Pass array( 'hat' => true ) for the seasonal Santa hat. @package TimonConfigs */
 defined( 'ABSPATH' ) || exit;
 $hat = ! empty( $args['hat'] ) && timonconfigs_winter_enabled( 'hat' );
-?><span class="tc-brand__mark<?php echo $hat ? ' tc-brand__mark--hat' : ''; ?><?php echo has_custom_logo() ? ' tc-brand__mark--logo' : ''; ?>"><?php
+?><span class="tc-brand__seasonal<?php echo $hat ? ' tc-brand__seasonal--hat' : ''; ?><?php echo has_custom_logo() ? ' tc-brand__seasonal--logo' : ''; ?>"><?php
 if ( has_custom_logo() ) {
 	echo wp_get_attachment_image( (int) get_theme_mod( 'custom_logo' ), 'full', false, array( 'class' => 'custom-logo', 'alt' => 'TimonConfigs' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 } else {

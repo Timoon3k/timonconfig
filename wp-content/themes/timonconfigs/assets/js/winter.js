@@ -1,4 +1,4 @@
-/* Falling snow on one canvas above the page. It never receives clicks and stops when nobody can see it. */
+/* The slow, fine snow of majewskitomasz.pl on one canvas above the page. It never receives clicks and stops when nobody can see it. */
 (() => {
   'use strict';
   const KEY = 'tc_snow';
@@ -10,40 +10,22 @@
   let wanted = stored() !== 'off';
   let canvas = null;
   let context = null;
-  let sprite = null;
   let flakes = [];
   let width = 0;
   let height = 0;
   let frame = 0;
   let last = 0;
 
-  const makeSprite = () => {
-    const image = document.createElement('canvas');
-    image.width = image.height = 32;
-    const paint = image.getContext('2d');
-    const glow = paint.createRadialGradient(16, 16, 0, 16, 16, 16);
-    glow.addColorStop(0, 'rgba(255,255,255,1)');
-    glow.addColorStop(.45, 'rgba(255,255,255,.85)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    paint.fillStyle = glow;
-    paint.fillRect(0, 0, 32, 32);
-    return image;
-  };
-
-  // Depth links size, speed and opacity, so near flakes are larger, faster and brighter.
-  const makeFlake = anywhere => {
-    const depth = Math.random();
-    return {
-      x: Math.random() * width,
-      y: anywhere ? Math.random() * height : -12,
-      size: 2.4 + depth * 5.2,
-      fall: 26 + depth * 52,
-      alpha: .28 + depth * .55,
-      sway: 8 + Math.random() * 20,
-      pace: .35 + Math.random() * .7,
-      phase: Math.random() * Math.PI * 2
-    };
-  };
+  // Per screen: 80 dots, or 45 on a phone. Speeds are in pixels per second.
+  const MARGIN = 5;
+  const makeFlake = () => ({
+    x: Math.random(),
+    y: Math.random(),
+    radius: .35 + Math.random() * 1.15,
+    drift: (Math.random() - .5) * 10.8,
+    fall: 1.8 + Math.random() * 7.2
+  });
+  const wrap = (value, size) => ((value % size) + size) % size;
 
   const resize = () => {
     if (!canvas) return;
@@ -53,23 +35,29 @@
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.max(28, Math.min(130, Math.round(width * height / 11500)));
-    while (flakes.length < count) flakes.push(makeFlake(true));
+    const count = width < 768 ? 45 : 80;
+    while (flakes.length < count) flakes.push(makeFlake());
     flakes.length = count;
-    flakes.forEach(flake => { flake.x %= width || 1; flake.y %= height || 1; });
   };
 
   const draw = now => {
     const step = Math.min((now - last) / 1000, .05);
     last = now;
     context.clearRect(0, 0, width, height);
-    flakes.forEach((flake, index) => {
-      flake.y += flake.fall * step;
-      flake.phase += flake.pace * step;
-      if (flake.y > height + 12) { flakes[index] = makeFlake(false); return; }
-      context.globalAlpha = flake.alpha;
-      context.drawImage(sprite, flake.x + Math.sin(flake.phase) * flake.sway - flake.size / 2, flake.y - flake.size / 2, flake.size, flake.size);
+    context.fillStyle = 'rgba(255,255,255,.88)';
+    context.beginPath();
+    const across = width + MARGIN * 2;
+    const down = height + MARGIN * 2;
+    flakes.forEach(flake => {
+      flake.x = wrap(flake.x + flake.drift * step / across, 1);
+      flake.y = wrap(flake.y + flake.fall * step / down, 1);
+      // Flakes belong to the page, so they move with it while the visitor scrolls.
+      const x = flake.x * across - MARGIN;
+      const y = wrap(flake.y * down - window.scrollY, down) - MARGIN;
+      context.moveTo(x + flake.radius, y);
+      context.arc(x, y, flake.radius, 0, Math.PI * 2);
     });
+    context.fill();
     frame = requestAnimationFrame(draw);
   };
 
@@ -82,7 +70,6 @@
       canvas.setAttribute('aria-hidden', 'true');
       context = canvas.getContext('2d');
       if (!context) { canvas = null; return; }
-      sprite = sprite || makeSprite();
       document.body.append(canvas);
       resize();
     }

@@ -589,6 +589,40 @@
 		", and": " en",
 		"page.": ".",
 		"LEGAL": "JURIDISCH",
+		"APEX LEGENDS CONFIGS • XIM MATRIX • CRONUS ZEN": "APEX LEGENDS CONFIGS • XIM MATRIX • CRONUS ZEN",
+		"Find Your Perfect Apex Legends Config.": "Vind jouw perfecte config voor Apex Legends.",
+		"Secure Downloads": "Veilige downloads",
+		"Config Updates": "Config-updates",
+		"Discord Support": "Hulp via Discord",
+		"Access to 250+ unique VIP scripts. Library valued at €10,000 by TimonConfigs.": "Toegang tot meer dan 250 unieke VIP-scripts. Bibliotheek door TimonConfigs gewaardeerd op € 10.000.",
+		"Join our Discord community to explore Apex Legends configs for XIM Matrix and Cronus Zen, discover Free and VIP options, and get setup guidance and updates.": "Word lid van onze Discord-community: Apex Legends-configs voor XIM Matrix en Cronus Zen, gratis en VIP, plus hulp bij je setup en updates.",
+		"Apex Legends — Video Showcase": "Apex Legends — video’s",
+		"Posts pagination": "Paginering",
+		"We value your privacy": "Wij respecteren je privacy",
+		"We use cookies to enhance your browsing experience, serve personalised ads or content, and analyse our traffic. By clicking \"Accept All\", you consent to our use of cookies.": "We gebruiken cookies om je bezoek te verbeteren, gepersonaliseerde advertenties of inhoud te tonen en ons verkeer te analyseren. Met ‘Alles accepteren’ ga je akkoord met het gebruik van cookies.",
+		"Customise": "Aanpassen",
+		"Reject All": "Alles weigeren",
+		"Accept All": "Alles accepteren",
+		"Save My Preferences": "Mijn voorkeuren opslaan",
+		"Consent Preferences": "Toestemmingsvoorkeuren",
+		"Customise Consent Preferences": "Toestemming aanpassen",
+		"Revisit consent button": "Toestemming opnieuw bekijken",
+		"We use cookies to help you navigate efficiently and perform certain functions. You will find detailed information about all cookies under each consent category below.": "We gebruiken cookies zodat je makkelijk kunt navigeren en bepaalde functies werken. Hieronder vind je per categorie details over alle cookies.",
+		"The cookies that are categorised as \"Necessary\" are stored on your browser as they are essential for enabling the basic functionalities of the site. ...": "Cookies in de categorie ‘Noodzakelijk’ worden in je browser opgeslagen omdat de basisfuncties van de site ze nodig hebben. ...",
+		"Show more": "Meer tonen",
+		"Show less": "Minder tonen",
+		"Necessary": "Noodzakelijk",
+		"Always Active": "Altijd actief",
+		"Necessary cookies are required to enable the basic features of this site, such as providing secure log-in or adjusting your consent preferences. These cookies do not store any personally identifiable data.": "Noodzakelijke cookies zijn nodig voor de basisfuncties van deze site, zoals veilig inloggen of je toestemming aanpassen. Ze slaan geen gegevens op waarmee je te identificeren bent.",
+		"No cookies to display.": "Geen cookies om te tonen.",
+		"Functional": "Functioneel",
+		"Functional cookies help perform certain functionalities like sharing the content of the website on social media platforms, collecting feedback, and other third-party features.": "Functionele cookies maken extra functies mogelijk, zoals inhoud delen op sociale media, feedback verzamelen en functies van derden.",
+		"Analytics": "Analytisch",
+		"Analytical cookies are used to understand how visitors interact with the website. These cookies help provide information on metrics such as the number of visitors, bounce rate, traffic source, etc.": "Analytische cookies helpen te begrijpen hoe bezoekers de site gebruiken: aantal bezoekers, bouncepercentage, herkomst van het verkeer, enzovoort.",
+		"Performance": "Prestaties",
+		"Performance cookies are used to understand and analyse the key performance indexes of the website which helps in delivering a better user experience for the visitors.": "Prestatiecookies helpen de belangrijkste prestatiecijfers van de site te analyseren en zo het gebruik te verbeteren.",
+		"Advertisement": "Advertenties",
+		"Advertisement cookies are used to provide visitors with customised advertisements based on the pages you visited previously and to analyse the effectiveness of the ad campaigns.": "Advertentiecookies tonen advertenties op basis van eerder bezochte pagina’s en meten het effect van campagnes.",
 		"Enter your coupon code": "Vul je kortingscode in",
 		"Coupon:": "Kortingscode:",
 		"Account and billing details": "Account en betaalgegevens",
@@ -697,6 +731,30 @@
 		[
 			"^(?:Billing )?(.+) is a required field\\.$",
 			"$1 is een verplicht veld."
+		],
+		[
+			"^Log in: (.+)$",
+			"Inloggen: $1"
+		],
+		[
+			"^See VIP Lifetime: (.+)$",
+			"Bekijk VIP Lifetime: $1"
+		],
+		[
+			"^Download: (.+)$",
+			"Downloaden: $1"
+		],
+		[
+			"^(.+) — Available now$",
+			"$1 — nu beschikbaar"
+		],
+		[
+			"^Gameplay Video (\\d+)$",
+			"Gameplayvideo $1"
+		],
+		[
+			"^Page (\\d+)$",
+			"Pagina $1"
 		]
 	]
 }

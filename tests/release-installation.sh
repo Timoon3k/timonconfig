@@ -132,7 +132,7 @@ $expect( is_file( get_template_directory() . '/assets/css/crimson.css' ) && is_f
 $expect( 0 === (int) wp_count_posts( 'attachment' )->inherit, 'activating and rendering the theme does not import artwork automatically' );
 $expect( class_exists( 'TC_Rank_Math_Pages' ), 'the packaged Core loads native per-page Rank Math preparation' );
 $seo_profiles = TC_Rank_Math_Pages::catalogue();
-$expect( 46 === array_sum( array_map( 'count', $seo_profiles ) ), 'the actual ZIP contains all 46 reviewed metadata profiles' );
+$expect( 45 === array_sum( array_map( 'count', $seo_profiles ) ), 'the actual ZIP contains all 45 reviewed metadata profiles' );
 $expect( is_callable( array( 'TC_Collections', 'default_content' ) ), 'the packaged Core includes the editable collection introduction generator' );
 foreach ( array( 'xim-matrix-apex-legends' => 'XIM Matrix Apex Legends configs', 'cronus-zen-apex-legends' => 'Cronus Zen Apex Legends configs' ) as $slug => $phrase ) {
 	$intro = TC_Collections::default_content( TC_Collections::definitions()[ $slug ] );
@@ -268,7 +268,7 @@ $expect( $menu_locations === get_nav_menu_locations(), 'reinstallation preserves
 $expect( 3 === count( get_posts( array( 'post_type' => 'tc_config', 'post_status' => 'draft', 'meta_key' => '_tc_seeded_flagship', 'posts_per_page' => -1 ) ) ), 'reinstallation does not duplicate draft configs' );
 $expect( $retired_urls === get_option( 'timonconfigs_checkout_urls', array() ), 'reinstallation preserves retired checkout history without reactivating it' );
 $expect( '' === TC_Checkout::get_destination( 'monthly' ) && '' === TC_Checkout::get_destination( 'lifetime' ), 'repeat installation cannot reactivate a stored external destination' );
-WP_CLI::success( sprintf( 'Fresh ZIP installation: %d assertions passed; WordPress %s; theme %s; Core %s; 12 required pages, 3 published legal documents, 7 games, 2 devices, 3 platforms, 3 unpublished draft configs, 10 Home blocks. Privacy Policy published by the authorized legal action as %s.', $checks, get_bloginfo( 'version' ), wp_get_theme()->get( 'Version' ), TIMONCONFIGS_CORE_VERSION, get_post_status( $first['privacy-policy'] ) ) );
+WP_CLI::success( sprintf( 'Fresh ZIP installation: %d assertions passed; WordPress %s; theme %s; Core %s; 11 required pages, 3 published legal documents, 7 games, 2 devices, 3 platforms, 3 unpublished draft configs, 10 Home blocks. Privacy Policy published by the authorized legal action as %s.', $checks, get_bloginfo( 'version' ), wp_get_theme()->get( 'Version' ), TIMONCONFIGS_CORE_VERSION, get_post_status( $first['privacy-policy'] ) ) );
 PHP
 chmod 755 "$test_directory"
 chmod 644 "$test_directory/verify.php"

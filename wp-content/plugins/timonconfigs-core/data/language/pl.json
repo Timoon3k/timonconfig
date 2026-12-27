@@ -589,6 +589,40 @@
 		", and": " i",
 		"page.": ".",
 		"LEGAL": "INFORMACJE PRAWNE",
+		"APEX LEGENDS CONFIGS • XIM MATRIX • CRONUS ZEN": "KONFIGURACJE APEX LEGENDS • XIM MATRIX • CRONUS ZEN",
+		"Find Your Perfect Apex Legends Config.": "Znajdź idealną konfigurację do Apex Legends.",
+		"Secure Downloads": "Bezpieczne pobieranie",
+		"Config Updates": "Aktualizacje konfiguracji",
+		"Discord Support": "Wsparcie na Discordzie",
+		"Access to 250+ unique VIP scripts. Library valued at €10,000 by TimonConfigs.": "Dostęp do ponad 250 unikalnych skryptów VIP. Biblioteka wyceniona przez TimonConfigs na 10 000 €.",
+		"Join our Discord community to explore Apex Legends configs for XIM Matrix and Cronus Zen, discover Free and VIP options, and get setup guidance and updates.": "Dołącz do naszej społeczności na Discordzie. Znajdziesz tam konfiguracje Apex Legends na XIM Matrix i Cronus Zen, darmowe i VIP, a także pomoc w ustawieniach i aktualizacje.",
+		"Apex Legends — Video Showcase": "Apex Legends — pokaz wideo",
+		"Posts pagination": "Strony katalogu",
+		"We value your privacy": "Szanujemy Twoją prywatność",
+		"We use cookies to enhance your browsing experience, serve personalised ads or content, and analyse our traffic. By clicking \"Accept All\", you consent to our use of cookies.": "Używamy plików cookie, aby ułatwić korzystanie ze strony, wyświetlać spersonalizowane reklamy lub treści i analizować ruch. Klikając „Zaakceptuj wszystkie”, zgadzasz się na użycie plików cookie.",
+		"Customise": "Dostosuj",
+		"Reject All": "Odrzuć wszystkie",
+		"Accept All": "Zaakceptuj wszystkie",
+		"Save My Preferences": "Zapisz moje ustawienia",
+		"Consent Preferences": "Ustawienia zgód",
+		"Customise Consent Preferences": "Dostosuj zgody",
+		"Revisit consent button": "Zmień ustawienia zgód",
+		"We use cookies to help you navigate efficiently and perform certain functions. You will find detailed information about all cookies under each consent category below.": "Używamy plików cookie, aby strona działała sprawnie i udostępniała wybrane funkcje. Szczegóły o wszystkich plikach cookie znajdziesz poniżej w każdej kategorii.",
+		"The cookies that are categorised as \"Necessary\" are stored on your browser as they are essential for enabling the basic functionalities of the site. ...": "Pliki cookie z kategorii „Niezbędne” są zapisywane w przeglądarce, bo bez nich podstawowe funkcje strony nie działają. ...",
+		"Show more": "Pokaż więcej",
+		"Show less": "Pokaż mniej",
+		"Necessary": "Niezbędne",
+		"Always Active": "Zawsze aktywne",
+		"Necessary cookies are required to enable the basic features of this site, such as providing secure log-in or adjusting your consent preferences. These cookies do not store any personally identifiable data.": "Niezbędne pliki cookie są wymagane do podstawowych funkcji strony, takich jak bezpieczne logowanie lub zmiana zgód. Nie przechowują danych pozwalających Cię zidentyfikować.",
+		"No cookies to display.": "Brak plików cookie do wyświetlenia.",
+		"Functional": "Funkcjonalne",
+		"Functional cookies help perform certain functionalities like sharing the content of the website on social media platforms, collecting feedback, and other third-party features.": "Funkcjonalne pliki cookie obsługują dodatkowe funkcje, np. udostępnianie treści w mediach społecznościowych, zbieranie opinii i narzędzia innych firm.",
+		"Analytics": "Analityczne",
+		"Analytical cookies are used to understand how visitors interact with the website. These cookies help provide information on metrics such as the number of visitors, bounce rate, traffic source, etc.": "Analityczne pliki cookie pomagają zrozumieć, jak odwiedzający korzystają ze strony. Dostarczają danych takich jak liczba odwiedzin, współczynnik odrzuceń czy źródło ruchu.",
+		"Performance": "Wydajnościowe",
+		"Performance cookies are used to understand and analyse the key performance indexes of the website which helps in delivering a better user experience for the visitors.": "Wydajnościowe pliki cookie pozwalają analizować najważniejsze wskaźniki działania strony i dzięki temu poprawiać wygodę korzystania.",
+		"Advertisement": "Reklamowe",
+		"Advertisement cookies are used to provide visitors with customised advertisements based on the pages you visited previously and to analyse the effectiveness of the ad campaigns.": "Reklamowe pliki cookie służą do wyświetlania reklam dopasowanych do odwiedzonych wcześniej stron oraz do mierzenia skuteczności kampanii.",
 		"Enter your coupon code": "Wpisz kod kuponu",
 		"Coupon:": "Kupon:",
 		"Account and billing details": "Konto i dane do płatności",
@@ -697,6 +731,30 @@
 		[
 			"^(?:Billing )?(.+) is a required field\\.$",
 			"$1 to pole wymagane."
+		],
+		[
+			"^Log in: (.+)$",
+			"Zaloguj się: $1"
+		],
+		[
+			"^See VIP Lifetime: (.+)$",
+			"Zobacz VIP Lifetime: $1"
+		],
+		[
+			"^Download: (.+)$",
+			"Pobierz: $1"
+		],
+		[
+			"^(.+) — Available now$",
+			"$1 — dostępne"
+		],
+		[
+			"^Gameplay Video (\\d+)$",
+			"Nagranie z gry $1"
+		],
+		[
+			"^Page (\\d+)$",
+			"Strona $1"
 		]
 	]
 }
