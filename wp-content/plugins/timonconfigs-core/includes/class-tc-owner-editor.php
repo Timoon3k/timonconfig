@@ -124,6 +124,7 @@ final class TC_Owner_Editor {
             $raw = self::scalar( $data, $key ); $value = TC_Catalog::$method( $raw );
             if ( in_array( $key, array( 'tc_tier', 'tc_release_status' ), true ) && '' === $value ) { return self::forbidden( 'Select a valid access tier and release status.' ); }
             if ( in_array( $key, array( 'tc_input_method', 'tc_release_date' ), true ) && '' !== $raw && '' === $value ) { return self::forbidden( 'Check the input method and release date.' ); }
+            if ( 'tc_tier' === $key && $id ) { $value = TC_Catalog::stored_tier( $value, (string) get_post_meta( $id, 'tc_tier', true ) ); }
             $meta[ $key ] = $value;
         }
         $taxes = array();
@@ -341,7 +342,7 @@ final class TC_Owner_Editor {
             foreach ( get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) ) as $term ) { echo '<option value="' . esc_attr( (string) $term->term_id ) . '" ' . selected( in_array( $term->term_id, $assigned, true ), true, false ) . '>' . esc_html( $term->name ) . '</option>'; }
             echo '</select></label>';
         }
-        self::select( 'tc_tier', 'Who can download?', (string) get_post_meta( $id, 'tc_tier', true ), TC_Catalog::tier_labels() );
+        self::select( 'tc_tier', 'Who can download?', TC_Catalog::display_tier( (string) get_post_meta( $id, 'tc_tier', true ) ), TC_Catalog::tier_labels() );
         if ( ! $id ) {
             $storage_status = TC_Private_Files::root(); $storage_ready = ! is_wp_error( $storage_status );
             echo '<div class="tc-owner-first-upload"><label><strong>Script file</strong><input type="file" name="tc_private_files[]" accept="' . esc_attr( TC_Private_Files::accept() ) . '" multiple ' . ( $storage_ready ? '' : 'disabled aria-disabled="true"' ) . '></label><p>The card uses its game artwork automatically. Choose a file and publish, or save a draft.</p>';

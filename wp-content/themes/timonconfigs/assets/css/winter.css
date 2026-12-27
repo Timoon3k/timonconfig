@@ -1,0 +1,36 @@
+/* Seasonal decoration. Remove or switch off in the Customizer without touching other styles. */
+.tc-snow { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; pointer-events: none; }
+@media print { .tc-snow { display: none; } }
+
+.tc-brand__mark--hat { position: relative; }
+.tc-santa-hat {
+  position: absolute;
+  top: -30%;
+  left: -24%;
+  width: 94%;
+  height: auto;
+  overflow: visible;
+  transform: rotate(-19deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #0007);
+}
+/* A wide custom logo: the hat sits on its first letter instead of scaling with the full width. */
+.tc-brand__mark--logo .tc-santa-hat { top: -13px; left: -13px; width: 38px; }
+
+.tc-snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #ffffff24;
+  border-radius: 6px;
+  background: transparent;
+  color: #d9e2e8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tc-snow-toggle:hover { border-color: #ff7a88; color: #fff; }
+.tc-snow-toggle[hidden] { display: none; }
+@media (max-width: 600px) { .tc-brand__mark--logo .tc-santa-hat { top: -11px; left: -9px; width: 33px; } }

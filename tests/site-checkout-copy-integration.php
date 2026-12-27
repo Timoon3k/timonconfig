@@ -12,7 +12,7 @@ $old_error = get_option( 'timonconfigs_checkout_copy_error', null );
 $tag = 'tc_copy_' . strtolower( wp_generate_password( 12, false ) );
 $backup_key = '_tc_checkout_copy_v1_backup';
 $legal_key = '_' . $tag . '_legal_review';
-$slugs = array( 'pricing', 'vip-monthly', 'terms-of-service', 'privacy-policy', 'refund-policy' );
+$slugs = array( 'pricing', 'terms-of-service', 'privacy-policy', 'refund-policy' );
 $fields = array( 'post_content', 'post_title', 'post_status', 'post_date', 'post_date_gmt', 'post_modified', 'post_modified_gmt' );
 $assert = static function ( bool $ok, string $message ) use ( &$checks ): void { if ( ! $ok ) { throw new RuntimeException( 'Checkout content migration: ' . $message ); } ++$checks; };
 $must = static function ( mixed $result ): mixed { if ( is_wp_error( $result ) ) { throw new RuntimeException( 'Unexpected fixture error: ' . $result->get_error_code() ); } return $result; };
@@ -44,7 +44,7 @@ try {
     $assert( is_wp_error( TC_Site::migrate_checkout_copy() ), 'A subscriber cannot invoke writes directly.' );
     TC_Site::maybe_migrate_checkout_copy();
     $assert( false === get_option( 'timonconfigs_checkout_copy_version' ) && $fixture_before === array_map( static fn( array $row ): array => $snapshot( $row['id'] ), $posts ), 'Non-admin admin_init cannot write stock content or mark migration done.' );
-    $assert( 5 === count( array_filter( TC_Site::checkout_copy_review(), static fn( array $row ): bool => 'eligible' === $row['state'] ) ), 'Read-only review recognizes all exact stock pages.' );
+    $assert( 4 === count( array_filter( TC_Site::checkout_copy_review(), static fn( array $row ): bool => 'eligible' === $row['state'] ) ), 'Read-only review recognizes all exact stock pages.' );
     wp_set_current_user( $users['administrator'] );
     TC_Site::maybe_migrate_checkout_copy();
     $assert( '1' === get_option( 'timonconfigs_checkout_copy_version' ), 'Administrator migration records its completed version.' );

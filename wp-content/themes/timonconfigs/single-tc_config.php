@@ -10,8 +10,7 @@ while ( have_posts() ) : the_post();
 	$published_date = $release_date ?: get_the_date( 'Y-m-d', $config_id );
 	$access = is_callable( array( 'TC_Catalog', 'download_cta' ) ) ? TC_Catalog::download_cta( $config_id ) : array( 'action' => 'pending', 'url' => get_permalink( $config_id ), 'label' => 'View config details', 'message' => 'Member release files are not available yet.', 'files' => array() );
 	$tier = get_post_meta( $config_id, 'tc_tier', true ) ?: 'free';
-	$access_labels = is_callable( array( 'TC_Catalog', 'tier_labels' ) ) ? TC_Catalog::tier_labels() : array( 'free' => 'Free Member', 'monthly' => 'VIP — Monthly & Lifetime', 'lifetime' => 'VIP Lifetime only' );
-	$access_label = $access_labels[ $tier ] ?? 'Access unconfirmed';
+	$access_label = is_callable( array( 'TC_Catalog', 'tier_label' ) ) ? TC_Catalog::tier_label( (string) $tier ) : ( 'free' === $tier ? 'Free Member' : 'VIP Lifetime' );
 	$input = (string) get_post_meta( $config_id, 'tc_input_method', true );
 	$version = (string) get_post_meta( $config_id, 'tc_config_version', true );
 	$updated = (string) get_post_meta( $config_id, 'tc_last_updated', true );
@@ -59,8 +58,8 @@ while ( have_posts() ) : the_post();
 							<a class="tc-button" href="<?php echo esc_url( $access['url'] ); ?>"><?php echo esc_html( $access['label'] ); ?></a>
 						<?php endif; ?>
 						<p class="tc-config-access-note"><?php echo esc_html( $access['message'] ); ?></p>
-						<?php if ( 'memberships' === $access['action'] ) : ?><div class="tc-config-upsell"><p class="tc-eyebrow">EXPLORE VIP ACCESS</p><h3>A membership for your next setup.</h3><p>VIP Monthly is <?php echo esc_html( timonconfigs_display_price( 'monthly' ) ); ?>/month. VIP Lifetime is <?php echo esc_html( timonconfigs_display_price( 'lifetime' ) ); ?> one time under the purchased license. Check this release’s access requirement before choosing.</p><a class="tc-button" href="<?php echo esc_url( timonconfigs_plan_url( 'monthly' ) ); ?>">VIP Monthly · <?php echo esc_html( timonconfigs_display_price( 'monthly' ) ); ?>/month</a><a class="tc-text-link" href="<?php echo esc_url( timonconfigs_plan_url( 'lifetime' ) ); ?>">VIP Lifetime · <?php echo esc_html( timonconfigs_display_price( 'lifetime' ) ); ?> one time</a></div><?php endif; ?>
-						<a class="tc-text-link" href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">Browse Memberships <?php echo timonconfigs_icon( 'arrow' ); // phpcs:ignore ?></a>
+						<?php if ( 'memberships' === $access['action'] ) : ?><div class="tc-config-upsell"><p class="tc-eyebrow">EXPLORE VIP ACCESS</p><h3>One payment. The whole VIP library.</h3><p>VIP Lifetime is <?php echo esc_html( timonconfigs_display_price( 'lifetime' ) ); ?> one time under the purchased license.</p><a class="tc-button" href="<?php echo esc_url( timonconfigs_plan_url( 'lifetime' ) ); ?>">VIP Lifetime · <?php echo esc_html( timonconfigs_display_price( 'lifetime' ) ); ?> one time</a></div><?php endif; ?>
+						<a class="tc-text-link" href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">See VIP Lifetime <?php echo timonconfigs_icon( 'arrow' ); // phpcs:ignore ?></a>
 					</section>
 					<?php if ( $game ) : $collection_url = get_term_link( $game ); if ( ! is_wp_error( $collection_url ) ) : ?><a class="tc-text-link tc-config-back-link" href="<?php echo esc_url( $collection_url ); ?>">More <?php echo esc_html( $game->name ); ?> configs <?php echo timonconfigs_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; endif; ?>
 				</aside>

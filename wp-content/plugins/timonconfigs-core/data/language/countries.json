@@ -1,0 +1,12 @@
+{
+  "PL": ["pl"],
+  "DE": ["de"], "AT": ["de"], "LI": ["de"], "CH": ["de", "fr", "it"], "LU": ["fr", "de"],
+  "FR": ["fr"], "MC": ["fr"], "GP": ["fr"], "MQ": ["fr"], "GF": ["fr"], "RE": ["fr"], "YT": ["fr"], "NC": ["fr"], "PF": ["fr"], "PM": ["fr"], "WF": ["fr"], "BL": ["fr"], "MF": ["fr"],
+  "SN": ["fr"], "CI": ["fr"], "BJ": ["fr"], "BF": ["fr"], "TG": ["fr"], "NE": ["fr"], "ML": ["fr"], "GN": ["fr"], "GA": ["fr"], "CG": ["fr"], "CD": ["fr"], "MG": ["fr"], "HT": ["fr"], "CM": ["fr", "en"], "MA": ["fr"], "DZ": ["fr"], "TN": ["fr"],
+  "BE": ["nl", "fr", "de"], "CA": ["en", "fr"],
+  "ES": ["es"], "AD": ["es", "fr"], "MX": ["es"], "AR": ["es"], "CO": ["es"], "CL": ["es"], "PE": ["es"], "VE": ["es"], "EC": ["es"], "GT": ["es"], "CU": ["es"], "BO": ["es"], "DO": ["es"], "HN": ["es"], "PY": ["es"], "SV": ["es"], "NI": ["es"], "CR": ["es"], "PA": ["es"], "UY": ["es"], "GQ": ["es"], "PR": ["es", "en"],
+  "IT": ["it"], "SM": ["it"], "VA": ["it"],
+  "BR": ["pt"], "PT": ["pt"], "AO": ["pt"], "MZ": ["pt"], "CV": ["pt"], "GW": ["pt"], "ST": ["pt"], "TL": ["pt"],
+  "NL": ["nl"], "SR": ["nl"], "AW": ["nl"], "CW": ["nl"], "BQ": ["nl"], "SX": ["en", "nl"],
+  "US": ["en"], "GB": ["en"], "IE": ["en"], "AU": ["en"], "NZ": ["en"], "ZA": ["en"], "SG": ["en"], "IN": ["en"], "NG": ["en"], "KE": ["en"], "GH": ["en"], "JM": ["en"], "TT": ["en"], "BB": ["en"], "BS": ["en"], "MT": ["en"], "PH": ["en"], "GI": ["en"], "IM": ["en"], "JE": ["en"], "GG": ["en"], "BM": ["en"], "GU": ["en"], "VI": ["en"]
+}

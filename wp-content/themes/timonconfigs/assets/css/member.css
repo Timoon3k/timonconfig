@@ -101,6 +101,12 @@
 .tc-header-account:hover { background:#ff850d1c; border-color:#ff9b38; }
 .tc-header-account svg { width:16px; height:16px; }
 @media(min-width:901px) and (max-width:1320px) { .tc-header-account { font-size:13px; } .tc-nav { gap:12px; } .tc-nav__list { gap:17px; } }
-@media(max-width:900px) { .tc-member-plan-grid,.tc-member-file-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .tc-member-plan:last-child { grid-column:1/-1; } .tc-header-account { padding:10px 12px; } }
+@media(max-width:900px) { .tc-member-plan-grid,.tc-member-file-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .tc-header-account { padding:10px 12px; } }
 @media(max-width:600px) { .tc-member-area { margin-top:20px; } .tc-member-nav { padding:8px; gap:2px; } .tc-member-nav a { padding:10px; font-size:11px; } .tc-member-profile { padding:24px; } .tc-member-plan-grid,.tc-member-file-grid { grid-template-columns:1fr; } .tc-member-plan:last-child { grid-column:auto; } .tc-member-identity { align-items:flex-start; gap:15px; } .tc-member-avatar { flex-basis:60px; width:60px; height:60px; } .tc-member-identity h2 { font-size:24px; } .tc-member-details { flex-direction:column; gap:15px; } .tc-member-area .tc-actions { flex-direction:column; align-items:stretch; } .tc-member-section-heading { align-items:flex-start; flex-direction:column; gap:9px; } .tc-member-history li { flex-direction:column; align-items:flex-start; gap:7px; } }
 @media(max-width:600px) { .tc-member-page .tc-entry { padding-block:24px 40px; } .tc-member-area { margin-top:0; } .tc-member-login__card { padding:28px 20px 24px; } .tc-member-login h2 { font-size:24px; } .tc-member-quick__grid { grid-template-columns:1fr; } .tc-member-quick__card { padding:18px; gap:12px; } .tc-member-profile { padding:22px 18px; } .tc-member-identity { flex-wrap:wrap; } .tc-member-identity>div { flex:1 1 160px; } .tc-member-nav a:last-child { margin-left:0; } }
+.tc-member-plan--single { flex-direction:row; align-items:center; gap:28px; }
+.tc-member-plan--single>div { flex:1; min-width:0; }
+.tc-member-area .tc-member-plan--single p { margin-bottom:0; }
+.tc-member-area .tc-member-plan--single .tc-member-plan__price { margin:0; flex:0 0 auto; }
+.tc-member-plan--single>a { margin-top:0; flex:0 0 auto; }
+@media(max-width:600px) { .tc-member-plan--single { flex-direction:column; align-items:stretch; gap:16px; } }

@@ -272,7 +272,7 @@ monthly_fixture( time() - 20 );
 $GLOBALS['orders'][24] = new TestOrder( 430, time() - 10 );
 $account = TC_Woo_Bridge::account( TEST_USER );
 verify( str_contains( $account, 'VIP Lifetime' ), 'Lifetime membership is displayed on member profile' );
-verify( str_contains( $account, 'Cancel monthly subscription' ) && str_contains( $account, 'tc_subscription_id' ), 'Lifetime buyer can still cancel their existing Monthly renewals' );
+verify( str_contains( $account, 'Stop subscription renewal' ) && str_contains( $account, 'tc_subscription_id' ), 'Lifetime buyer can still stop the renewals of an earlier subscription' );
 
 // Unexpected dependency read errors fail closed while preserving page/process availability.
 $GLOBALS['subscription_failure'] = true;

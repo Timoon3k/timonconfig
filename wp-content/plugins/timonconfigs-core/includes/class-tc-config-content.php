@@ -4,6 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TC_Config_Content {
     private const KINDS = array( 'guide', 'values' );
+    /** "monthly" is a retired stored value with the same VIP label; it is never offered for selection. */
     private const LEVELS = array( 'public', 'free', 'monthly', 'lifetime' );
     private const LIMIT = 100000;
 
@@ -29,7 +30,7 @@ final class TC_Config_Content {
                 register_post_meta( 'tc_config', '_tc_' . $kind . '_' . $field, array(
                     'type' => 'string', 'single' => true, 'show_in_rest' => false, 'revisions_enabled' => true,
                     'auth_callback' => static fn( bool $allowed, string $key, int $id ): bool => current_user_can( 'edit_post', $id ),
-                    'sanitize_callback' => 'visibility' === $field ? static fn( $v ): string => is_string( $v ) && in_array( $v, self::LEVELS, true ) ? $v : 'monthly' : ( 'guide' === $kind ? array( __CLASS__, 'sanitize_guide' ) : array( __CLASS__, 'sanitize_values' ) ),
+                    'sanitize_callback' => 'visibility' === $field ? static fn( $v ): string => is_string( $v ) && in_array( $v, self::LEVELS, true ) ? $v : 'lifetime' : ( 'guide' === $kind ? array( __CLASS__, 'sanitize_guide' ) : array( __CLASS__, 'sanitize_values' ) ),
                 ) );
             }
         }
@@ -60,9 +61,9 @@ final class TC_Config_Content {
         foreach ( self::KINDS as $kind ) {
             $content = (string) get_post_meta( $id, '_tc_' . $kind . '_content', true );
             $visibility = (string) get_post_meta( $id, '_tc_' . $kind . '_visibility', true );
-            if ( ! in_array( $visibility, self::LEVELS, true ) ) { $visibility = 'monthly'; }
+            $visibility = in_array( $visibility, self::LEVELS, true ) ? TC_Catalog::display_tier( $visibility ) : 'lifetime';
             echo '<p><label>' . esc_html( ucfirst( $kind ) ) . ' access <select name="tc_' . esc_attr( $kind ) . '_visibility">';
-            foreach ( array( 'public' => 'Public teaser', 'free' => 'Free Member (including VIP)', 'monthly' => 'VIP Monthly or Lifetime', 'lifetime' => 'VIP Lifetime only' ) as $key => $label ) { echo '<option value="' . esc_attr( $key ) . '" ' . selected( $visibility, $key, false ) . '>' . esc_html( $label ) . '</option>'; }
+            foreach ( array( 'public' => 'Public teaser', 'free' => 'Free Member (including VIP)', 'lifetime' => 'VIP Lifetime' ) as $key => $label ) { echo '<option value="' . esc_attr( $key ) . '" ' . selected( $visibility, $key, false ) . '>' . esc_html( $label ) . '</option>'; }
             echo '</select></label></p><p><label>' . esc_html( ucfirst( $kind ) ) . ' content<br><textarea class="widefat" name="tc_' . esc_attr( $kind ) . '_content" rows="9" maxlength="100000">' . esc_textarea( $content ) . '</textarea></label></p>';
         }
         echo '</div>';
@@ -83,10 +84,10 @@ final class TC_Config_Content {
             if ( ! array_key_exists( $content_key, $input ) && ! array_key_exists( $visibility_key, $input ) ) { continue; }
             $content = array_key_exists( $content_key, $input ) ? $input[ $content_key ] : ( $id && metadata_exists( 'post', $id, '_' . $content_key ) ? get_post_meta( $id, '_' . $content_key, true ) : '' );
             // A missing policy receives the conservative default. A stored corrupt policy is rejected.
-            $visibility = array_key_exists( $visibility_key, $input ) ? $input[ $visibility_key ] : ( $id && metadata_exists( 'post', $id, '_' . $visibility_key ) ? get_post_meta( $id, '_' . $visibility_key, true ) : 'monthly' );
+            $visibility = array_key_exists( $visibility_key, $input ) ? $input[ $visibility_key ] : ( $id && metadata_exists( 'post', $id, '_' . $visibility_key ) ? get_post_meta( $id, '_' . $visibility_key, true ) : 'lifetime' );
             if ( ! is_string( $content ) || strlen( $content ) > self::LIMIT || ! is_string( $visibility ) || ! in_array( $visibility, self::LEVELS, true ) ) { return new WP_Error( 'tc_content_invalid', 'Guide and values require valid text and access levels (maximum 100 KB each).' ); }
             $changes[ '_' . $content_key ] = 'guide' === $kind ? self::sanitize_guide( $content ) : self::sanitize_values( $content );
-            $changes[ '_' . $visibility_key ] = $visibility;
+            $changes[ '_' . $visibility_key ] = TC_Catalog::stored_tier( $visibility, $id ? (string) get_post_meta( $id, '_' . $visibility_key, true ) : '' );
         }
         return $changes;
     }
@@ -172,6 +173,6 @@ final class TC_Config_Content {
 
     public static function dialog(): void {
         if ( is_admin() || is_feed() ) { return; }
-        echo '<dialog class="tc-content-dialog" id="tc-config-content-dialog" aria-labelledby="tc-content-dialog-title" data-endpoint="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><div class="tc-content-dialog__shell"><header><h2 id="tc-content-dialog-title">Configuration content</h2><button type="button" class="tc-content-close" aria-label="Close content dialog">×</button></header><p class="tc-content-status" role="status" aria-live="polite"></p><div class="tc-content-body" tabindex="0"></div><footer><button type="button" class="tc-button tc-content-copy" disabled>Copy content</button><a class="tc-text-link" href="' . esc_url( home_url( '/account/' ) ) . '">Your account</a><a class="tc-text-link" href="' . esc_url( home_url( '/pricing/' ) ) . '">Browse Memberships</a></footer></div></dialog>';
+        echo '<dialog class="tc-content-dialog" id="tc-config-content-dialog" aria-labelledby="tc-content-dialog-title" data-endpoint="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><div class="tc-content-dialog__shell"><header><h2 id="tc-content-dialog-title">Configuration content</h2><button type="button" class="tc-content-close" aria-label="Close content dialog">×</button></header><p class="tc-content-status" role="status" aria-live="polite"></p><div class="tc-content-body" tabindex="0"></div><footer><button type="button" class="tc-button tc-content-copy" disabled>Copy content</button><a class="tc-text-link" href="' . esc_url( home_url( '/account/' ) ) . '">Your account</a><a class="tc-text-link" href="' . esc_url( home_url( '/pricing/' ) ) . '">See VIP Lifetime</a></footer></div></dialog>';
     }
 }

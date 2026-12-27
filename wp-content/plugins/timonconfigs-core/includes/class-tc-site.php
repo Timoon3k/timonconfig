@@ -20,14 +20,14 @@ final class TC_Site {
 
 	/** Explicit owner-authorized release: only an administrator request may publish the new documents. */
 	public static function maybe_publish_owner_legal_release(): void {
-		if ( ! current_user_can( 'manage_options' ) || '2026-10-26-legal-v2' === get_option( 'timonconfigs_owner_legal_release' ) || ! class_exists( 'TC_Legal' ) || ! TC_Legal::ready() ) { return; }
+		if ( ! current_user_can( 'manage_options' ) || '2026-12-27-legal-v3' === get_option( 'timonconfigs_owner_legal_release' ) || ! class_exists( 'TC_Legal' ) || ! TC_Legal::ready() ) { return; }
 		// Apply the newly supplied contact details even when 0.9.6 saved empty fields.
 		// Only these two fields are updated; preserve other administrator-saved seller details.
 		$defaults = apply_filters( 'timonconfigs_legal_defaults', array() );
 		$profile = array_replace( TC_Legal::profile(), array_intersect_key( is_array( $defaults ) ? $defaults : array(), array( 'seller_address' => true, 'seller_email' => true ) ) );
 		$result = TC_Legal::publish( $profile );
 		if ( is_wp_error( $result ) ) { set_transient( 'tc_legal_release_error', $result->get_error_message(), DAY_IN_SECONDS ); return; }
-		update_option( 'timonconfigs_owner_legal_release', '2026-10-26-legal-v2', false );
+		update_option( 'timonconfigs_owner_legal_release', '2026-12-27-legal-v3', false );
 		delete_transient( 'tc_legal_release_error' );
 	}
 
@@ -45,7 +45,6 @@ final class TC_Site {
 			'faq'                    => 'FAQ',
 			'contact'                => 'Contact',
 			'video-showcase'         => 'Video Showcase',
-			'vip-monthly'            => 'VIP Monthly',
 			'vip-lifetime'           => 'VIP Lifetime',
 			'terms-of-service'       => 'Terms of Service',
 			'privacy-policy'         => 'Privacy Policy',
@@ -59,10 +58,10 @@ final class TC_Site {
 			'terms-of-service' => array(
 				'Agreement and eligibility' => 'These draft terms describe TimonConfigs digital configuration access. The operating entity and final terms must be reviewed by the owner before production use. Users must be legally able to contract and comply with applicable law, game rules, platform rules, and community rules.',
 				'Digital materials and personal licenses' => 'Configurations, setup guides, and related materials are licensed for personal use under the scope disclosed at purchase. Redistribution, resale, public file sharing, and account sharing require permission and may lead to access restrictions.',
-				'Free and VIP access' => 'Free includes selected materials. VIP Monthly is a recurring subscription with covered access while active. VIP Lifetime is a one-time license whose included materials and updates follow the terms supplied before purchase. A Lifetime license does not promise every future product or uninterrupted operation.',
+				'Free and VIP access' => 'Free includes selected materials. VIP Lifetime is the only paid package: a one-time license whose included materials and updates follow the terms supplied before purchase. A Lifetime license does not promise every future product or uninterrupted operation.',
 				'Checkout and Discord roles' => 'Start purchases on TimonConfigs and complete payment with an available Stripe or PayPal hosted checkout. A Discord support ticket may link to this website; a ticket or browser return is not evidence of payment. Use the same Discord account throughout checkout and access verification.',
 				'Compatibility and changes' => 'Only compatibility expressly listed for a configuration is confirmed. Game updates, firmware, platform restrictions, and personal settings may affect compatibility. No particular competitive outcome is guaranteed.',
-				'Cancellation, access restrictions, and rights' => 'Manage supported recurring subscriptions from your TimonConfigs account. If an earlier purchase is not listed, contact support and keep the original purchase records. Payment failures, chargebacks, fraud, redistribution, or material misuse may affect access under the purchase terms and applicable law. Nothing here excludes non-waivable consumer rights.',
+				'Cancellation, access restrictions, and rights' => 'VIP Lifetime is paid once and does not renew. If an earlier purchase is not listed in your account, contact support and keep the original purchase records. Payment failures, chargebacks, fraud, redistribution, or material misuse may affect access under the purchase terms and applicable law. Nothing here excludes non-waivable consumer rights.',
 				'Questions and disputes' => 'Contact TimonConfigs through the Contact page for account, policy, or purchase questions. Final production terms must identify the seller, jurisdiction, and mandatory consumer information.',
 			),
 			'privacy-policy' => array(
@@ -78,7 +77,7 @@ final class TC_Site {
 				'Scope' => 'This draft policy covers TimonConfigs digital licenses and VIP memberships purchased through this website. It requires owner review before production and does not override statutory consumer rights or the terms of an existing purchase.',
 				'Digital delivery and withdrawal rights' => 'Refund or withdrawal eligibility depends on applicable consumer law, the checkout terms accepted, whether digital access has been supplied, and any valid consent regarding immediate performance. Do not assume that all digital purchases are automatically non-refundable.',
 				'Problems with an order' => 'Contact support promptly for duplicate or incorrect charges, access delivered to the wrong account, a missing role, or a material mismatch between the description and supplied content. Provide a transaction reference without exposing full payment credentials.',
-				'Monthly cancellation' => 'Use Cancel Auto-Renewal in your TimonConfigs account for supported VIP Monthly subscriptions. Cancellation stops future renewals while verified prepaid access remains until its end date. It does not by itself establish refund eligibility for an elapsed billing period. Contact support if an earlier subscription is not listed.',
+				'One-time payment' => 'VIP Lifetime is paid once. It does not renew, so there are no future charges to stop. Contact support with the original purchase reference about any earlier purchase.',
 				'Review and outcome' => 'Requests are assessed against the purchase terms, access records, the issue reported, and applicable law. Approved refunds use the original payment route where possible; payment-provider processing times vary.',
 			),
 			'cookie-policy' => array(
@@ -90,7 +89,7 @@ final class TC_Site {
 			),
 			'lifetime-license-terms' => array(
 				'License status and purchase terms' => 'These draft terms require owner review before production. The final Lifetime license must be presented before purchase and identify the covered offering. The terms accepted at checkout govern a specific purchase, subject to applicable law.',
-				'One-time purchase' => 'VIP Lifetime is a one-time purchase rather than a recurring monthly subscription. The displayed checkout price and the scope disclosed before purchase apply to the license.',
+				'One-time purchase' => 'VIP Lifetime is a one-time purchase. The displayed checkout price and the scope disclosed before purchase apply to the license.',
 				'Included access' => 'Access covers the premium materials and private Discord channels expressly included with the purchased offering. Lifetime does not automatically include every future product, new brand, separate service, or individually sold release.',
 				'Updates and service lifetime' => 'Only updates expressly covered by the license are included. Lifetime describes the licensed offering subject to its disclosed service lifetime and continued operation; it is not a promise that the product, third-party platforms, or the website will operate forever.',
 				'Personal use and account responsibility' => 'The license is for personal use on the Discord account associated with the purchase unless otherwise agreed. Sharing protected files, reselling materials, or giving account access to another person is not permitted without authorization.',
@@ -148,14 +147,13 @@ final class TC_Site {
 			return $content . self::paragraph( '<a href="' . esc_url( home_url( '/contact/' ) ) . '">Contact TimonConfigs</a> for questions.' );
 		}
 		$copy = array(
-			'pricing'        => 'Choose selected Free materials, a recurring VIP Monthly membership, or a one-time VIP Lifetime license. Compare the current website offer and review the price, renewal terms, and payment consent before secure hosted checkout.',
+			'pricing'        => 'One package, one payment. VIP Lifetime unlocks the VIP config library, covered updates and private Discord channels. Pay with Stripe, a debit card or PayPal.',
 			'games'          => 'Apex Legends is our flagship collection. Explore each game to check published releases, supported devices, and availability. Collections without published configurations are clearly marked Coming soon.',
 			'reviews'        => 'Read community feedback from the TimonConfigs Discord vouches channel. Imported messages include their original date and a link to the source post.',
-			'faq'            => 'Find answers about supported devices, compatibility, membership access, checkout, and support. Check each configuration’s listed requirements before choosing a plan.',
+			'faq'            => 'Find answers about supported devices, compatibility, membership access, checkout, and support. Check each configuration’s listed requirements before you buy.',
 			'contact'        => 'For a faster answer, include the configuration name, device, input method, platform, and version. Use private support for account or purchase information; never post passwords or full payment details.',
 			'video-showcase' => 'Watch first-party TimonConfigs Apex Legends footage. Device and configuration labels are confirmed only when the recording metadata has been verified.',
-			'vip-monthly'    => 'VIP Monthly is for players who prefer recurring access to premium configurations, covered updates while subscribed, private Discord channels, and VIP support. Review the renewal terms before website checkout and manage supported subscriptions from your TimonConfigs account.',
-			'vip-lifetime'   => 'VIP Lifetime is a one-time purchase for access under the Lifetime license accepted at checkout. It has no recurring monthly payment and includes only the materials and updates expressly covered by the purchased license.',
+			'vip-lifetime'   => 'VIP Lifetime is a one-time purchase for access under the Lifetime license accepted at checkout. You pay once, and the license covers the materials and updates it names.',
 		);
 		return isset( $copy[ $slug ] ) ? self::paragraph( $copy[ $slug ] ) : '';
 	}
@@ -172,7 +170,6 @@ final class TC_Site {
 	private static function legacy_checkout_content( string $slug ): string {
 		$copy = array(
 			'pricing' => 'Choose selected Free materials, a recurring VIP Monthly membership, or a one-time VIP Lifetime license. Compare the current offer and review the terms displayed by Upgrade.chat before purchasing.',
-			'vip-monthly' => 'VIP Monthly is for players who prefer recurring access to premium configurations, covered updates while subscribed, private Discord channels, and VIP support. Manage cancellation through Upgrade.chat under the terms shown with your subscription.',
 		);
 		if ( isset( $copy[ $slug ] ) ) { return self::paragraph( $copy[ $slug ] ); }
 		if ( ! in_array( $slug, array( 'terms-of-service', 'privacy-policy', 'refund-policy' ), true ) ) { return ''; }
@@ -185,7 +182,7 @@ final class TC_Site {
 	/** Read-only inventory; custom content is never inferred to be a plugin default. */
 	public static function checkout_copy_review(): array {
 		$review = array();
-		foreach ( array( 'pricing', 'vip-monthly', 'terms-of-service', 'privacy-policy', 'refund-policy' ) as $slug ) {
+		foreach ( array( 'pricing', 'terms-of-service', 'privacy-policy', 'refund-policy' ) as $slug ) {
 			$page = get_page_by_path( $slug, OBJECT, 'page' );
 			if ( ! $page instanceof WP_Post ) { continue; }
 			$state = $page->post_content === self::legacy_checkout_content( $slug ) ? 'eligible' : ( false !== stripos( $page->post_content, 'upgrade.chat' ) ? 'manual_review' : 'current' );
@@ -343,7 +340,8 @@ final class TC_Site {
 		<h2><?php esc_html_e( 'Website checkout content', 'timonconfigs-core' ); ?></h2><p><?php esc_html_e( 'Unchanged stock pages are updated automatically in an administrator session. Authored content is preserved and must be reviewed manually. This update never approves legal policies or changes publication dates.', 'timonconfigs-core' ); ?></p>
 		<?php if ( get_option( 'timonconfigs_checkout_copy_error', '' ) ) : ?><p role="status"><?php esc_html_e( 'A stock-content update needs review. Check the pages below before retrying.', 'timonconfigs-core' ); ?></p><?php endif; ?>
 		<ul><?php foreach ( self::checkout_copy_review() as $copy_row ) : ?><li><a href="<?php echo esc_url( get_edit_post_link( $copy_row['id'], 'raw' ) ); ?>"><?php echo esc_html( self::pages()[ $copy_row['slug'] ] ); ?></a>: <?php echo esc_html( array( 'eligible' => 'Unchanged stock content — safe to update', 'manual_review' => 'Authored content — review checkout wording manually', 'current' => 'No retired checkout reference detected' )[ $copy_row['state'] ] ); ?></li><?php endforeach; ?></ul>
-		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post"><input type="hidden" name="action" value="tc_update_checkout_copy"><?php wp_nonce_field( 'tc_update_checkout_copy' ); ?><?php submit_button( __( 'Retry safe stock-content update', 'timonconfigs-core' ), 'secondary' ); ?></form></div>
+		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post"><input type="hidden" name="action" value="tc_update_checkout_copy"><?php wp_nonce_field( 'tc_update_checkout_copy' ); ?><?php submit_button( __( 'Retry safe stock-content update', 'timonconfigs-core' ), 'secondary' ); ?></form>
+		<?php TC_Lifetime_Release::render_review(); TC_Language::render_status(); ?></div>
 		<?php
 	}
 

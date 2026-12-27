@@ -90,7 +90,9 @@ try {
         $assert( TC_Site::default_content( $slug ) === $page->post_content, 'The configured site fallback uses the same completed policy: ' . $slug );
     }
     $terms = get_post_field( 'post_content', $ids['terms-of-service'] ); $privacy = get_post_field( 'post_content', $ids['privacy-policy'] ); $refund = get_post_field( 'post_content', $ids['refund-policy'] );
-    $assert( str_contains( $terms, '€29.99' ) && str_contains( $terms, '€80' ) && str_contains( $terms, 'id="lifetime-license"' ), 'Terms agree with the live EUR catalogue and include the Lifetime license section.' );
+    $assert( ! str_contains( $terms, '29.99' ) && str_contains( $terms, '€80' ) && str_contains( $terms, 'id="single-payment"' ) && str_contains( $terms, 'id="lifetime-license"' ), 'Terms agree with the live EUR catalogue and include the Lifetime license section.' );
+    foreach ( array( $terms, $privacy, $refund ) as $policy ) { $assert( ! preg_match( '/VIP Monthly|per month|29[.,]99/i', $policy ), 'No published policy offers the retired subscription.' ); }
+    $assert( str_contains( $privacy, 'tc_lang' ) && str_contains( $privacy, 'tc_dictionary' ) && str_contains( $privacy, 'tc_snow' ), 'The storage inventory lists the language and snow preferences.' );
     $assert( str_contains( $privacy, 'id="cookies"' ) && str_contains( $privacy, '__Host-tc_discord_state' ) && has_block( 'core/table', $privacy ), 'Privacy includes the actual core cookie inventory in an editable table.' );
     $assert( str_contains( $refund, '14 days' ) && str_contains( $refund, 'id="model-withdrawal"' ) && str_contains( $refund, 'not a substitute' ), 'Withdrawal instructions preserve the 14-day right instead of inventing a checkout waiver.' );
     $assert( (int) get_option( 'wp_page_for_privacy_policy' ) === $ids['privacy-policy'], 'WordPress points at the published canonical privacy page.' );
@@ -143,7 +145,7 @@ try {
         $assert( '2026-10-26-legal-v1' === get_option( 'timonconfigs_owner_legal_release' ), 'An unsuccessful contact upgrade does not record the new release as completed.' );
         $wpdb->query( 'ROLLBACK TO SAVEPOINT tc_legal_contact_failure' ); wp_cache_flush();
         TC_Site::maybe_publish_owner_legal_release();
-        $assert( '2026-10-26-legal-v2' === get_option( 'timonconfigs_owner_legal_release' ) && TC_Legal::published(), 'The authorized administrator migration upgrades the old release only after the legal pages are published.' );
+        $assert( '2026-12-27-legal-v3' === get_option( 'timonconfigs_owner_legal_release' ) && TC_Legal::published(), 'The authorized administrator migration upgrades the old release only after the legal pages are published.' );
         $contact_defaults = apply_filters( 'timonconfigs_legal_defaults', array() ); $updated_profile = TC_Legal::profile();
         $assert( $updated_profile['seller_email'] === $contact_defaults['seller_email'] && $updated_profile['seller_address'] === $contact_defaults['seller_address'] && '' !== $updated_profile['seller_address'], 'The v2 update replaces stored empty contact fields with the owner-supplied address and email.' );
         $assert( $updated_profile['seller_name'] === $partial['seller_name'] && $updated_profile['seller_registration'] === $partial['seller_registration'], 'The contact update preserves the other administrator-saved identity and business fields.' );

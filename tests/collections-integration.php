@@ -153,7 +153,7 @@ try {
 	$assert( TC_Collections::url( 'apex-legends', 'xim-matrix' ) === TC_Collections::search_destination(), 'Submitting the complete topical search selects its real collection URL.' );
 	$_GET = array( 'config_search' => 'XIM Matrix Apex Legends Predator S30', 'input' => 'mnk', 'tier' => 'monthly', 'sort' => 'title' );
 	$destination = TC_Collections::search_destination(); $parameters = array(); wp_parse_str( (string) wp_parse_url( $destination, PHP_URL_QUERY ), $parameters );
-	$assert( wp_parse_url( TC_Collections::url( 'apex-legends', 'xim-matrix' ), PHP_URL_PATH ) === wp_parse_url( $destination, PHP_URL_PATH ) && array( 'config_search' => 'predator s30', 'input' => 'mnk', 'tier' => 'monthly', 'sort' => 'title' ) === $parameters, 'Topical redirect preserves only the remaining release search and supported narrowing filters.' );
+	$assert( wp_parse_url( TC_Collections::url( 'apex-legends', 'xim-matrix' ), PHP_URL_PATH ) === wp_parse_url( $destination, PHP_URL_PATH ) && array( 'config_search' => 'predator s30', 'input' => 'mnk', 'tier' => 'lifetime', 'sort' => 'title' ) === $parameters, 'Topical redirect preserves only the remaining release search and supported narrowing filters.' );
 	$_GET = array( 'config_search' => 'free configs' );
 	$assert( TC_Collections::free_url() === TC_Collections::search_destination(), 'Free phrase routes to its clean page instead of a duplicate tier query.' );
 	$_GET = array( 'config_search' => 'xim matrix apex', 'game' => 'call-of-duty' );

@@ -130,7 +130,7 @@ try {
 	$assert( TC_Catalog::download_cta( $ids[1] )['label'] === 'Verify with Discord', 'unverified members receive verification guidance' );
 	TC_Discord::$state = 'free';
 	$free = TC_Catalog::download_cta( $ids[1] );
-	$assert( $free['action'] === 'memberships' && $free['url'] === home_url( '/pricing/' ), 'verified Free members see Browse Memberships for paid releases' );
+	$assert( $free['action'] === 'memberships' && $free['url'] === home_url( '/pricing/' ), 'verified Free members see See VIP Lifetime for paid releases' );
 	TC_Discord::$state = 'monthly';
 	TC_Discord::$allowed = true;
 	$assert( TC_Catalog::download_cta( $ids[1] )['action'] === 'download', 'entitled Monthly members receive protected download presentation' );

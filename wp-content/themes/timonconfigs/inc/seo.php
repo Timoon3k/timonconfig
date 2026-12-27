@@ -10,22 +10,19 @@ function timonconfigs_external_seo_active(): bool {
 
 /** @return array<string,array{title:string,description:string}> */
 function timonconfigs_seo_page_defaults(): array {
-	$monthly = timonconfigs_display_price( 'monthly' );
 	$lifetime = timonconfigs_display_price( 'lifetime' );
-	$checkout = 'secure website checkout';
 	return array(
 		'home' => array( 'title' => 'XIM Matrix Apex Legends Configs | TimonConfigs', 'description' => 'Explore XIM Matrix Apex Legends setup guides and Cronus Zen configs. Compare devices, view release details and join the TimonConfigs Discord community.' ),
 		'games' => array( 'title' => 'Game Config Collections & Roadmap | TimonConfigs', 'description' => 'Explore Apex Legends and the TimonConfigs game roadmap. Check each collection for released configurations, supported devices, input methods, and availability.' ),
-		'pricing' => array( 'title' => 'Free, VIP Monthly & Lifetime Pricing | TimonConfigs', 'description' => sprintf( 'Compare Free access, VIP Monthly at %1$s per month, and VIP Lifetime at %2$s one time. Review renewal, license terms, and %3$s.', $monthly, $lifetime, $checkout ) ),
-		'vip-monthly' => array( 'title' => sprintf( 'TimonConfigs VIP Monthly — %s per Month', $monthly ), 'description' => 'VIP Monthly offers premium config access, covered updates while subscribed, private Discord channels, and VIP support. Review recurring billing and cancellation.' ),
-		'vip-lifetime' => array( 'title' => sprintf( 'TimonConfigs VIP Lifetime — %s One Time', $lifetime ), 'description' => sprintf( 'Choose VIP Lifetime for a %s one-time purchase. Explore premium configuration access, included license terms, and covered updates without monthly billing.', $lifetime ) ),
+		'pricing' => array( 'title' => sprintf( 'VIP Lifetime Pricing — %s One Time | TimonConfigs', $lifetime ), 'description' => sprintf( 'One package, one payment. Get VIP Lifetime for %s: the VIP config library, covered updates and private Discord channels. Pay by card, Stripe or PayPal.', $lifetime ) ),
+		'vip-lifetime' => array( 'title' => sprintf( 'TimonConfigs VIP Lifetime — %s One Time', $lifetime ), 'description' => sprintf( 'Get VIP Lifetime for a single %s payment. Unlock the VIP config library, updates covered by your license and private Discord channels. No subscription.', $lifetime ) ),
 		'reviews' => array( 'title' => 'Discord Community Reviews & Vouches | TimonConfigs', 'description' => 'Read TimonConfigs community feedback imported from our Discord vouches channel, with message dates and links to the original posts.' ),
-		'faq' => array( 'title' => 'Configuration, Membership & Checkout FAQ | TimonConfigs', 'description' => sprintf( 'Find answers about Cronus Zen and XIM Matrix compatibility, Apex Legends releases, Free and VIP plans, %s, Discord access, and support.', 'website checkout' ) ),
+		'faq' => array( 'title' => 'Configuration, Membership & Checkout FAQ | TimonConfigs', 'description' => sprintf( 'Find answers about Cronus Zen and XIM Matrix compatibility, Apex Legends releases, VIP Lifetime access, %s, Discord roles, and support.', 'website checkout' ) ),
 		'contact' => array( 'title' => 'Cronus Zen Discord & XIM Matrix Support | TimonConfigs', 'description' => 'Join the TimonConfigs Cronus Zen Discord community for XIM Matrix and Apex Legends setup help, release updates and Free or VIP membership support.' ),
 		'video-showcase' => array( 'title' => 'Apex Legends Gameplay Videos & Firing Range Practice | TimonConfigs', 'description' => 'Watch TimonConfigs Apex Legends videos featuring scoped firing-range practice and indoor or outdoor combat. Read a description beside each gameplay clip.' ),
 		'terms-of-service' => array( 'title' => 'Terms of Service | TimonConfigs', 'description' => 'Review TimonConfigs terms for digital configuration licenses, memberships, acceptable use, payment handling, account responsibilities, and consumer rights.' ),
 		'privacy-policy' => array( 'title' => 'Privacy Policy | TimonConfigs', 'description' => 'Learn how TimonConfigs handles website, account, Discord, support, and technical information, including data access and privacy contact options.' ),
-		'refund-policy' => array( 'title' => 'Refund & Cancellation Policy | TimonConfigs', 'description' => 'Review TimonConfigs digital-access refund requests, recurring subscription cancellation, support options, and applicable statutory consumer rights.' ),
+		'refund-policy' => array( 'title' => 'Refund Policy | TimonConfigs', 'description' => 'Review TimonConfigs refund requests for digital access and VIP Lifetime purchases, withdrawal rights, support options, and applicable statutory consumer rights.' ),
 	);
 }
 
@@ -184,15 +181,15 @@ function timonconfigs_schema_graph(): array {
 		$schemas[] = array( '@type' => 'BreadcrumbList', 'itemListElement' => array_map( static fn( array $item, int $index ): array => array( '@type' => 'ListItem', 'position' => $index + 1, 'name' => $item['name'], 'item' => $item['url'] ), $crumbs, array_keys( $crumbs ) ) );
 	}
 	$schemas = array_merge( $schemas, timonconfigs_video_schema_items() );
-	if ( is_page( array( 'vip-monthly', 'vip-lifetime' ) ) && timonconfigs_direct_billing() ) {
-		$plan = is_page( 'vip-lifetime' ) ? 'lifetime' : 'monthly';
+	if ( is_page( 'vip-lifetime' ) && timonconfigs_direct_billing() ) {
+		$plan = 'lifetime';
 		$checkout = timonconfigs_plan_url( $plan );
 		$price = timonconfigs_display_price( $plan );
 		if ( $checkout && preg_match( '/^€\s*(\d+(?:[.,]\d{1,2})?)$/u', trim( $price ), $matches ) ) {
 			$schemas[] = array(
 				'@type' => 'Product', 'name' => 'TimonConfigs VIP ' . ucfirst( $plan ),
 				'description' => timonconfigs_seo_description(), 'url' => timonconfigs_canonical_url(),
-				'offers' => array( '@type' => 'Offer', 'url' => $checkout, 'priceCurrency' => 'EUR', 'price' => str_replace( ',', '.', $matches[1] ), 'description' => 'monthly' === $plan ? 'Recurring monthly membership. Renewal and cancellation terms are displayed at checkout.' : 'One-time purchase under the Lifetime license terms displayed at checkout.' ),
+				'offers' => array( '@type' => 'Offer', 'url' => $checkout, 'priceCurrency' => 'EUR', 'price' => str_replace( ',', '.', $matches[1] ), 'description' => 'One-time purchase under the Lifetime license terms displayed at checkout.' ),
 			);
 		}
 	}

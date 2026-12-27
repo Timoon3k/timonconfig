@@ -6,7 +6,7 @@ get_header();
 <main id="main" class="tc-vip-checkout" aria-label="Secure VIP checkout">
     <div class="tc-shell tc-vip-checkout__shell">
         <div class="tc-vip-checkout__heading">
-            <a class="tc-vip-checkout__back" href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">&larr; Back to VIP plans</a>
+            <a class="tc-vip-checkout__back" href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">&larr; Back to VIP Lifetime</a>
             <div class="tc-vip-checkout__eyebrow"><span></span> TIMONCONFIGS / SECURE CHECKOUT</div>
             <h1>Activate your <em>VIP access.</em></h1>
             <p>One secure checkout. Discord access after your payment is verified. Billing details may be required by the provider.</p>
@@ -21,7 +21,7 @@ get_header();
         <?php else : ?>
             <div class="tc-vip-checkout__unavailable" role="alert">Checkout is currently unavailable. Please try again later.</div>
         <?php endif; ?>
-        <div class="tc-vip-checkout__trust">Your purchase is processed by Stripe or PayPal. TimonConfigs never stores your card details. Monthly VIP renews automatically unless cancelled; Lifetime is a one-time payment.</div>
+        <div class="tc-vip-checkout__trust">Your purchase is processed by Stripe or PayPal. TimonConfigs never stores your card details. VIP Lifetime is a one-time payment.</div>
     </div>
 </main>
 <?php get_footer(); ?>

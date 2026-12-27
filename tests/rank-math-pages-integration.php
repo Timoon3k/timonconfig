@@ -51,7 +51,7 @@ try {
 			$assert( strlen( $profile['title'] ) <= 65 && strlen( $profile['description'] ) <= 165 && $profile['title'] === wp_strip_all_tags( $profile['title'] ) && $profile['description'] === wp_strip_all_tags( $profile['description'] ), $section . '/' . $slug . ' has concise plain-text metadata.' );
 		}
 	}
-	$assert( 46 === count( $profiles ), 'The release contains 46 reviewed profiles.' );
+	$assert( 45 === count( $profiles ), 'The release contains 45 reviewed profiles.' );
 	$assert( count( $profiles ) === count( array_unique( array_column( $profiles, 'title' ) ) ) && count( $profiles ) === count( array_unique( array_column( $profiles, 'description' ) ) ), 'Reviewed titles and descriptions are distinct across routes.' );
 	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 	$assert( ! empty( $admins ), 'An existing local administrator is available.' ); wp_set_current_user( (int) $admins[0] );

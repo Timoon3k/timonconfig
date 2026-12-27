@@ -26,7 +26,7 @@ try {
     update_option( 'timonconfigs_discord', $settings, false );
     $assert( TC_Discord::is_ready(), 'Synthetic restricted OAuth fixture is ready.' );
     $token = str_repeat( 'a', 64 );
-    foreach ( array( 'monthly', 'lifetime' ) as $plan ) {
+    foreach ( array( 'lifetime' ) as $plan ) {
         $base = TC_Checkout::get_checkout_url( $plan );
         foreach ( array( $base, add_query_arg( 'tc_billing_intent', $token, $base ) ) as $target ) {
             parse_str( wp_parse_url( TC_Discord::login_url( $target ), PHP_URL_QUERY ), $query );
@@ -40,8 +40,8 @@ try {
             $assert( is_wp_error( $call( 'validate_state', $state['state'], $state['cookie'] ) ), 'Checkout continuation cannot replay consumed OAuth state.' );
         }
     }
-    $base = TC_Checkout::get_checkout_url( 'monthly' );
-    foreach ( array( 'https://evil.example/checkout/monthly/', '//evil.example/checkout/monthly/', '/checkout/monthly/', 'https://localhost:8080@evil.example/checkout/monthly/', $base . '../account/', $base . '#fragment', $base . '?redirect_to=https://evil.example', $base . '?tc_billing_intent=' . $token . '&redirect_to=https://evil.example', $base . '?tc_billing_intent[]=' . $token, $base . '?tc_billing_intent=' . str_repeat( 'A', 64 ), $base . '?tc_billing_intent=' . str_repeat( 'a', 63 ), str_repeat( 'a', 2049 ) ) as $bad ) {
+    $base = TC_Checkout::get_checkout_url( 'lifetime' );
+    foreach ( array( home_url( '/checkout/monthly/' ), 'https://evil.example/checkout/lifetime/', '//evil.example/checkout/lifetime/', '/checkout/lifetime/', 'https://localhost:8080@evil.example/checkout/lifetime/', $base . '../account/', $base . '#fragment', $base . '?redirect_to=https://evil.example', $base . '?tc_billing_intent=' . $token . '&redirect_to=https://evil.example', $base . '?tc_billing_intent[]=' . $token, $base . '?tc_billing_intent=' . str_repeat( 'A', 64 ), $base . '?tc_billing_intent=' . str_repeat( 'a', 63 ), str_repeat( 'a', 2049 ) ) as $bad ) {
         $assert( '' === $call( 'checkout_return', $bad ), 'Unapproved destination or malformed signed intent is rejected.' );
         $url = TC_Discord::login_url( $bad );
         $assert( ! str_contains( $url, 'tc_discord_return' ), 'Unapproved destination cannot enter a sign-in continuation link.' );
@@ -58,7 +58,7 @@ try {
     if ( is_wp_error( $uid ) ) { throw new RuntimeException( 'Synthetic user creation failed.' ); }
     update_user_meta( $uid, '_tc_discord_id', '970000000000000001' ); add_option( $binding, $uid, '', false );
     add_filter( 'wp_redirect', $redirect ); $allow_oauth = true; $_SERVER['HTTPS'] = 'on';
-    foreach ( array( 'monthly', 'lifetime' ) as $plan ) {
+    foreach ( array( 'lifetime' ) as $plan ) {
         wp_set_current_user( 0 );
         $target = add_query_arg( 'tc_billing_intent', $token, TC_Checkout::get_checkout_url( $plan ) );
         $state = $call( 'create_state', $target ); $states[] = $state['state'];
@@ -69,7 +69,7 @@ try {
         $assert( $uid === get_current_user_id() && $target === $redirected, 'Real callback authenticates then immediately returns to the saved checkout despite a forged return query.' );
         $assert( false === get_option( '_tc_oauth_' . hash( 'sha256', $state['state'] ) ), 'Real callback consumed the one-time state.' );
     }
-    $assert( 4 === $requests, 'Both callbacks requested identity/token only, without creating any checkout or charge.' );
+    $assert( 2 === $requests, 'The callback requested identity/token only, without creating any checkout or charge.' );
     $allow_oauth = false; remove_filter( 'wp_redirect', $redirect );
     $settings['enabled'] = 0; update_option( 'timonconfigs_discord', $settings, false );
     $assert( home_url( '/account/' ) === TC_Discord::login_url( $base ), 'Unconfigured OAuth cannot offer a checkout continuation.' );

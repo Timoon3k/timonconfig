@@ -188,6 +188,7 @@ final class TC_SEO {
 
 	public static function object_noindex( WP_Post|WP_Term $object ): bool {
 		if ( $object instanceof WP_Post ) {
+			if ( TC_Lifetime_Release::is_retired_post( $object ) ) { return true; }
 			if ( 'page' === $object->post_type && class_exists( 'TC_Collections' ) ) {
 				$collection = TC_Collections::definition( $object );
 				if ( $collection && ! TC_Collections::is_indexable( $collection ) ) { return true; }
@@ -254,9 +255,14 @@ final class TC_SEO {
 	}
 
 	public static function sitemap_posts_query( array $args, string $post_type ): array {
+		if ( 'product' === $post_type && TC_Lifetime_Release::retired_product_id() ) {
+			$args['post__not_in'] = array_merge( (array) ( $args['post__not_in'] ?? array() ), array( TC_Lifetime_Release::retired_product_id() ) );
+		}
 		if ( ! in_array( $post_type, array( 'page', 'tc_config' ), true ) ) { return $args; }
 		if ( 'page' === $post_type ) {
 			$excluded = array();
+			$retired_page = get_page_by_path( 'vip-monthly', OBJECT, 'page' );
+			if ( $retired_page instanceof WP_Post ) { $excluded[] = $retired_page->ID; }
 			if ( function_exists( 'wc_get_page_id' ) ) {
 				foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
 					$id = (int) wc_get_page_id( $page );

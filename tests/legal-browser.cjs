@@ -37,7 +37,7 @@ assert.match(reportPrefix, /^[a-z0-9-]+$/);
         }
         check(await page.locator('.tc-footer__policies a[href*="cookie-policy"], .tc-footer__policies a[href*="lifetime-license-terms"]').count() === 0, `${slug}/${width}: no retired footer links`);
         if (slug === 'terms-of-service') {
-          check(copy.includes('€29.99') && copy.includes('€80') && /final customer totals/i.test(copy), `${slug}/${width}: final EUR pricing`);
+          check(copy.includes('€80') && !/€29\.99|monthly/i.test(copy) && /final customer total/i.test(copy), `${slug}/${width}: final EUR pricing`);
           check(await page.locator('#lifetime-license').count() === 1, `${slug}/${width}: lifetime license section`);
         }
         if (slug === 'privacy-policy') {

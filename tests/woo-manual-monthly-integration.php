@@ -57,7 +57,7 @@ TC_Woo_Bridge::sync_user( TEST_USER );
 verify( in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ) && ! in_array( TEST_FREE, $GLOBALS['member_roles'], true ), 'An active Owner grant retains Monthly without a paid order' );
 verify( ! $GLOBALS['orders'] && ! $GLOBALS['subscriptions'] && ! $GLOBALS['cancellations'], 'Manual reconciliation creates or cancels no financial record' );
 $account = TC_Woo_Bridge::account( TEST_USER );
-verify( str_contains( $account, 'Monthly' ) && str_contains( $account, wp_date( 'j M Y', $GLOBALS['manual_state']['until'] ) ), 'The member account displays the finite manual Monthly period' );
+verify( str_contains( $account, 'Granted access until' ) && ! str_contains( $account, 'Monthly' ) && str_contains( $account, wp_date( 'j M Y', $GLOBALS['manual_state']['until'] ) ), 'The member account displays the finite manual access period' );
 verify( ! str_contains( $account, 'VIP Monthly is paid through' ) && ! str_contains( $account, 'Cancel monthly subscription' ), 'A manual-only period is not presented as paid recurring billing' );
 
 manual_fixture( true, true, true );
@@ -76,7 +76,7 @@ verify( in_array( TEST_MONTHLY, $GLOBALS['member_roles'], true ) && ! in_array( 
 verify( true === TC_Woo_Bridge::access_constraint( 'monthly', TEST_USER ), 'Manual expiry cannot deny an independently paid Monthly entitlement' );
 verify( serialize( $GLOBALS['subscriptions'] ) === $manual_subscriptions_snapshot && serialize( $GLOBALS['orders'] ) === $manual_orders_snapshot && ! $GLOBALS['cancellations'], 'Gift expiry leaves ongoing paid billing untouched' );
 $account = TC_Woo_Bridge::account( TEST_USER );
-verify( str_contains( $account, 'Cancel monthly subscription' ) && str_contains( $account, 'VIP Monthly is paid through' ), 'Real paid Monthly retains its cancellation controls and paid-through display' );
+verify( str_contains( $account, 'Stop subscription renewal' ) && str_contains( $account, 'VIP access is paid through' ), 'An earlier paid subscription retains its cancellation control and paid-through date' );
 
 manual_fixture( false, true, false );
 $GLOBALS['orders'][21] = new TestOrder( 430, time() - 100 );

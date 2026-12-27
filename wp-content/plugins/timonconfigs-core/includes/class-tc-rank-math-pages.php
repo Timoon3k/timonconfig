@@ -3,7 +3,9 @@
 defined( 'ABSPATH' ) || exit;
 
 final class TC_Rank_Math_Pages {
-	private const VERSION = '2026-11-10-v2';
+	private const VERSION = '2026-12-27-lifetime';
+	/** Values replaced because they advertised the retired subscription, kept for recovery. */
+	private const RETIRED = '_tc_rank_math_retired_values';
 	private const BACKUP = '_tc_rank_math_page_backup';
 	private const MANAGED = '_tc_rank_math_page_managed';
 	private const STATE = 'timonconfigs_page_seo_state';
@@ -97,7 +99,19 @@ final class TC_Rank_Math_Pages {
 		$id = $object instanceof WP_Post ? $object->ID : $object->term_id;
 		$profile = self::profile( $object ); $result = array( 'changed' => 0, 'kept' => 0 );
 		$managed = self::get( $type, $id, self::MANAGED );
-		if ( ! $profile || ( is_array( $managed ) && ( ! empty( $managed['restored'] ) || self::VERSION === ( $managed['version'] ?? '' ) ) ) ) { return $result; }
+		if ( ! $profile ) { return $result; }
+		$settled = is_array( $managed ) && ( ! empty( $managed['restored'] ) || self::VERSION === ( $managed['version'] ?? '' ) );
+		$retired = array();
+		foreach ( self::FIELDS as $field ) {
+			$current = self::get( $type, $id, 'rank_math_' . $field );
+			if ( TC_Lifetime_Release::mentions_retired( $current ) ) { $retired[ 'rank_math_' . $field ] = $current; }
+		}
+		// Editor corrections and restored records stay as they are, unless they still sell the retired plan.
+		if ( $settled && ! $retired ) { return $result; }
+		if ( $retired ) {
+			$kept = self::get( $type, $id, self::RETIRED ); $kept = is_array( $kept ) ? $kept : array();
+			self::put( $type, $id, self::RETIRED, $kept + $retired );
+		}
 		$backup = self::get( $type, $id, self::BACKUP );
 		if ( ! is_array( $backup ) ) {
 			$backup = array();
@@ -109,7 +123,9 @@ final class TC_Rank_Math_Pages {
 		foreach ( self::FIELDS as $field ) {
 			$key = 'rank_math_' . $field; $current = self::get( $type, $id, $key ); $desired = sanitize_text_field( (string) $profile[ $field ] );
 			$previous = is_array( $managed ) ? ( $managed['fields'][ $key ] ?? null ) : null;
-			if ( ! is_scalar( $current ) || ( is_array( $managed ) && $current !== $previous ) || ( ! $profile['curated'] && '' !== trim( (string) $current ) && $current !== $previous ) ) { ++$result['kept']; continue; }
+			$replace = isset( $retired[ $key ] ) && ! TC_Lifetime_Release::mentions_retired( $desired );
+			if ( ! $replace && $settled ) { if ( $current === $previous ) { $owned[ $key ] = $current; } ++$result['kept']; continue; }
+			if ( ! $replace && ( ! is_scalar( $current ) || ( is_array( $managed ) && $current !== $previous ) || ( ! $profile['curated'] && '' !== trim( (string) $current ) && $current !== $previous ) ) ) { ++$result['kept']; continue; }
 			if ( $current !== $desired ) { self::put( $type, $id, $key, $desired ); }
 			if ( self::get( $type, $id, $key ) !== $desired ) { return new WP_Error( 'tc_seo_write', 'A page SEO field could not be saved. Previous values remain backed up.' ); }
 			$owned[ $key ] = $desired;
@@ -150,7 +166,7 @@ final class TC_Rank_Math_Pages {
 		$owned = array(); $changed = 0;
 		foreach ( array( 'title', 'description' ) as $field ) {
 			$key = 'pt_tc_config_archive_' . $field; $current = $options[ $key ] ?? '';
-			if ( $managed && $current !== ( $managed['fields'][ $key ] ?? null ) ) { continue; }
+			if ( $managed && $current !== ( $managed['fields'][ $key ] ?? null ) && ! TC_Lifetime_Release::mentions_retired( $current ) ) { continue; }
 			$desired = $profile[ $field ] . ( 'title' === $field ? ' %page%' : '' );
 			$owned[ $key ] = $desired;
 			if ( $current !== $desired ) { $options[ $key ] = $desired; ++$changed; }

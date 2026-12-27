@@ -18,9 +18,10 @@ try {
 		$assert( '' === TC_Checkout::get_destination( $plan ), 'Stored external destinations are ignored for ' . $plan . '.' );
 	}
 	$assert( '' === TC_Checkout::get_checkout_url( 'unknown-plan' ), 'Unknown plan cannot create a checkout route.' );
-	foreach ( array( 'monthly', 'lifetime' ) as $plan ) {
-		$assert( home_url( '/checkout/' . $plan . '/' ) === TC_Checkout::get_checkout_url( $plan ), 'Ticket Tool can link to the preserved local ' . $plan . ' route.' );
-	}
+	$assert( home_url( '/checkout/lifetime/' ) === TC_Checkout::get_checkout_url( 'lifetime' ), 'Ticket Tool can link to the local Lifetime route.' );
+	$assert( '' === TC_Checkout::get_checkout_url( 'monthly' ), 'The retired subscription has no checkout route.' );
+	foreach ( array( '/vip-monthly/', '/vip-monthly', '/VIP-Monthly/', '/checkout/monthly/' ) as $path ) { $assert( TC_Checkout::is_retired_path( $path ), 'A retired address is redirected: ' . $path ); }
+	foreach ( array( '/', '/vip-lifetime/', '/checkout/lifetime/', '/checkout/', '/vip-monthly-news/', '/blog/vip-monthly/' ) as $path ) { $assert( ! TC_Checkout::is_retired_path( $path ), 'An active address is never redirected: ' . $path ); }
 	$vars = TC_Checkout::register_query_var( array( 'existing' ) );
 	$assert( in_array( 'existing', $vars, true ) && in_array( 'tc_checkout_plan', $vars, true ), 'Local checkout routes preserve existing query variables.' );
 	$assert( $retired_urls === get_option( 'timonconfigs_checkout_urls' ), 'Resolving local routes does not rewrite historical checkout options.' );
@@ -31,8 +32,9 @@ try {
 	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 	if ( ! $admins ) { throw new RuntimeException( 'Existing local administrator required for read-only settings rendering.' ); }
 	wp_set_current_user( (int) $admins[0] ); ob_start(); TC_Settings::render_page(); $settings = (string) ob_get_clean();
-	foreach ( array( '/pricing/', '/checkout/monthly/', '/checkout/lifetime/' ) as $route ) { $assert( str_contains( $settings, esc_attr( home_url( $route ) ) ), 'Ticket Tool copy panel provides the actual local ' . $route . ' address.' ); }
-	$assert( 3 === substr_count( $settings, ' readonly ' ) && ! str_contains( $settings, '<form' ), 'Checkout link settings are read-only and cannot overwrite payment configuration.' );
+	foreach ( array( '/pricing/', '/checkout/lifetime/' ) as $route ) { $assert( str_contains( $settings, esc_attr( home_url( $route ) ) ), 'Ticket Tool copy panel provides the actual local ' . $route . ' address.' ); }
+	$assert( ! str_contains( $settings, 'monthly' ) && ! str_contains( $settings, 'Monthly' ), 'The settings panel no longer mentions the retired subscription.' );
+	$assert( 2 === substr_count( $settings, ' readonly ' ) && ! str_contains( $settings, '<form' ), 'Checkout link settings are read-only and cannot overwrite payment configuration.' );
 	$assert( str_contains( $settings, esc_url( admin_url( 'options-general.php?page=tc-woo' ) ) ) && ! str_contains( strtolower( $settings ), 'upgrade.chat' ), 'The panel links to the actual billing settings and never advertises a retired checkout.' );
 	WP_CLI::success( sprintf( 'Checkout validation: %d assertions passed without transactions or database writes.', $checks ) );
 } finally {

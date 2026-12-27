@@ -7,10 +7,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TIMONCONFIGS_THEME_VERSION', '0.17.3' );
+define( 'TIMONCONFIGS_THEME_VERSION', '0.18.0' );
 
 require_once get_template_directory() . '/inc/plans.php';
 require_once get_template_directory() . '/inc/brand-assets.php';
+require_once get_template_directory() . '/inc/winter.php';
+require_once get_template_directory() . '/inc/payments.php';
 require_once get_template_directory() . '/inc/customizer.php';
 require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/setup-notice.php';
@@ -219,7 +221,7 @@ function timonconfigs_plan_url( string $plan ): string {
 function timonconfigs_display_price( string $plan ): string {
 	if ( 'free' === $plan ) { return '€0'; }
 	if ( is_callable( array( 'TC_Woo_Bridge', 'display_price' ) ) ) { return TC_Woo_Bridge::display_price( $plan ); }
-	return array( 'monthly' => '€29.99', 'lifetime' => '€80' )[ $plan ] ?? '';
+	return 'lifetime' === $plan ? '€80' : '';
 }
 
 /** Whether new website payments are enabled in the current environment. */
@@ -247,11 +249,11 @@ function timonconfigs_faq_items(): array {
 		);
 	}
 	return array(
-		array( 'question' => 'How do I receive my configs?', 'answer' => 'Explore Free access or choose a VIP plan. Sign in with Discord, review checkout availability and the plan terms, then continue with an available payment provider. Your account shows verified payment and Discord access status.' ),
-		array( 'question' => 'Do I need a Cronus Zen or XIM Matrix?', 'answer' => 'Yes. Each configuration lists its supported device, input method, and platform. Check these details before choosing a plan.' ),
+		array( 'question' => 'How do I receive my configs?', 'answer' => 'Browse the free configs or get VIP Lifetime. Sign in with Discord, review the license terms, then pay once with Stripe, a debit card or PayPal. Your account shows verified payment and Discord access status.' ),
+		array( 'question' => 'Do I need a Cronus Zen or XIM Matrix?', 'answer' => 'Yes. Each configuration lists its supported device, input method, and platform. Check these details before you buy.' ),
 		array( 'question' => 'Which games are supported?', 'answer' => 'Apex Legends is the current flagship collection. Additional releases appear only when their compatibility details are ready.' ),
 		array( 'question' => 'What does VIP Lifetime include?', 'answer' => sprintf( 'A one-time %s license with access and updates defined by the Lifetime terms presented at checkout.', timonconfigs_display_price( 'lifetime' ) ) ),
-		array( 'question' => 'Do you offer refunds?', 'answer' => 'Review the Refund Policy for digital access, subscription cancellation, and support. Statutory consumer rights remain unaffected.' ),
+		array( 'question' => 'Do you offer refunds?', 'answer' => 'Review the Refund Policy for digital access and support. Statutory consumer rights remain unaffected.' ),
 	);
 }
 

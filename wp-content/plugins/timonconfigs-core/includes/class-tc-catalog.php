@@ -262,8 +262,22 @@ final class TC_Catalog {
 		$url = esc_url_raw( (string) $value, array( 'https' ) );
 		return wp_parse_url( $url, PHP_URL_HOST ) && 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ? $url : '';
 	}
-	/** Configuration visibility labels; membership plan names and stored tier values stay unchanged. */
-	public static function tier_labels(): array { return array( 'free' => 'Free Member', 'monthly' => 'VIP — Monthly & Lifetime', 'lifetime' => 'VIP Lifetime only' ); }
+	/** The two access levels visitors and editors can choose. */
+	public static function tier_labels(): array { return array( 'free' => 'Free Member', 'lifetime' => 'VIP Lifetime' ); }
+
+	/**
+	 * Releases published before the Lifetime-only change may still store "monthly". It is the
+	 * same VIP level for visitors; the stored value stays so members with paid time left keep access.
+	 */
+	public static function display_tier( string $tier ): string { return 'monthly' === $tier ? 'lifetime' : $tier; }
+	public static function tier_label( string $tier ): string { return self::tier_labels()[ self::display_tier( $tier ) ] ?? 'Access unconfirmed'; }
+	public static function stored_tier( string $selected, string $current ): string { return 'lifetime' === $selected && 'monthly' === $current ? $current : $selected; }
+	public static function tier_meta( string $tier ): array {
+		return 'lifetime' === self::display_tier( $tier )
+			? array( 'key' => 'tc_tier', 'value' => array( 'monthly', 'lifetime' ), 'compare' => 'IN' )
+			: array( 'key' => 'tc_tier', 'value' => $tier );
+	}
+	public static function request_tier(): string { return self::display_tier( self::sanitize_tier( self::request_value( 'tier' ) ) ); }
 
 	public static function sanitize_tier( mixed $value ): string { return is_string( $value ) && in_array( $value, array( 'free', 'monthly', 'lifetime' ), true ) ? $value : ''; }
 	public static function sanitize_input( mixed $value ): string { return is_string( $value ) && in_array( $value, array( 'controller', 'mnk' ), true ) ? $value : ''; }
@@ -409,9 +423,9 @@ final class TC_Catalog {
 			$details['message'] = 'Verify your Discord membership before downloading protected files.';
 		} elseif ( in_array( $state, array( 'free', 'monthly', 'lifetime' ), true ) ) {
 			$details['action'] = 'memberships';
-			$details['label'] = 'Browse Memberships';
+			$details['label'] = 'See VIP Lifetime';
 			$details['url'] = home_url( '/pricing/' );
-			$details['message'] = 'Compare memberships for access covered by this release.';
+			$details['message'] = 'See which access covers this release.';
 		}
 		return $details;
 	}
@@ -463,7 +477,7 @@ final class TC_Catalog {
 			'tc_release_status' => array( 'Release status', array( 'coming-soon' => 'Coming soon / details pending', 'available' => 'Available (verified release)', 'archived' => 'Archived' ) ),
 		);
 		foreach ( $selects as $key => $field ) {
-			$value = $values[ $key ];
+			$value = 'tc_tier' === $key ? self::display_tier( $values[ $key ] ) : $values[ $key ];
 			if ( 'tc_release_status' === $key && '' === $value ) { $value = 'publish' === $post->post_status ? 'available' : 'coming-soon'; }
 			echo '<p><label for="' . esc_attr( $key ) . '"><strong>' . esc_html( $field[0] ) . '</strong></label><br><select id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '">';
 			foreach ( $field[1] as $option => $label ) { echo '<option value="' . esc_attr( $option ) . '" ' . selected( $value, $option, false ) . '>' . esc_html( $label ) . '</option>'; }
@@ -488,6 +502,7 @@ final class TC_Catalog {
 			$raw = wp_unslash( $_POST[ $key ] );
 			$value = self::$method( $raw );
 			if ( in_array( $key, array( 'tc_tier', 'tc_input_method', 'tc_release_status' ), true ) && '' !== $raw && '' === $value ) { continue; }
+			if ( 'tc_tier' === $key ) { $value = self::stored_tier( $value, (string) get_post_meta( $post_id, 'tc_tier', true ) ); }
 			update_post_meta( $post_id, $key, $value );
 		}
 		if ( 'free' !== get_post_meta( $post_id, 'tc_tier', true ) ) { delete_post_meta( $post_id, 'tc_access_url' ); }
@@ -556,10 +571,10 @@ final class TC_Catalog {
 		$meta_query = array( 'relation' => 'AND', self::catalog_visible_meta_query() );
 		$existing_meta = $query->get( 'meta_query' );
 		if ( is_array( $existing_meta ) && $existing_meta ) { $meta_query[] = $existing_meta; }
-		$tier = self::sanitize_tier( self::request_value( 'tier' ) );
+		$tier = self::request_tier();
 		if ( '' === self::request_value( 'tier' ) ) { $tier = $intent['tier']; }
 		$input = self::sanitize_input( self::request_value( 'input' ) );
-		if ( '' !== $tier ) { $meta_query[] = array( 'key' => 'tc_tier', 'value' => $tier ); }
+		if ( '' !== $tier ) { $meta_query[] = self::tier_meta( $tier ); }
 		if ( '' !== $input ) { $meta_query[] = array( 'key' => 'tc_input_method', 'value' => $input ); }
 		$query->set( 'meta_query', $meta_query );
 	}

@@ -30,8 +30,9 @@ try {
         delete_user_meta( $uid, '_tc_discord_status' ); delete_user_meta( $uid, '_tc_discord_attempt' ); delete_option( '_tc_discord_lock_' . $uid );
     };
     $labels = TC_Catalog::tier_labels();
-    $expect( array_keys( $labels ) === array( 'free', 'monthly', 'lifetime' ), 'Storage keys remain compatible with existing configs and URLs.' );
-    $expect( 'VIP — Monthly & Lifetime' === $labels['monthly'] && 'VIP Lifetime only' === $labels['lifetime'], 'Shared and exclusive access are explicit choices.' );
+    $expect( $labels === array( 'free' => 'Free Member', 'lifetime' => 'VIP Lifetime' ), 'Editors and visitors can choose only Free or VIP Lifetime.' );
+    $expect( 'VIP Lifetime' === TC_Catalog::tier_label( 'monthly' ), 'A release stored before the change is presented as VIP Lifetime.' );
+    $expect( 'monthly' === TC_Catalog::stored_tier( 'lifetime', 'monthly' ) && 'lifetime' === TC_Catalog::stored_tier( 'lifetime', 'free' ) && 'free' === TC_Catalog::stored_tier( 'free', 'monthly' ), 'Saving an older VIP release keeps access for members with paid time left.' );
     foreach ( array( 'free', 'monthly', 'lifetime', 'owner', 'unverified' ) as $member ) {
         $roles = isset( $settings[ $member . '_role' ] ) ? array( $settings[ $member . '_role' ] ) : array(); $seed();
         $status = TC_Discord::status();
@@ -49,12 +50,12 @@ try {
     $expect( false === TC_Discord::can_access( $config ), 'Anonymous users cannot read shared VIP files.' );
     $GLOBALS['post'] = get_post( $config ); setup_postdata( $GLOBALS['post'] );
     ob_start(); get_template_part( 'template-parts/config-card' ); $card = ob_get_clean();
-    $expect( str_contains( $card, 'VIP — Monthly &amp; Lifetime' ) && str_contains( $card, '>VIP</span>' ), 'Public card identifies shared VIP while keeping its compact badge.' );
+    $expect( str_contains( $card, 'VIP Lifetime' ) && ! str_contains( $card, 'Monthly' ) && str_contains( $card, '>VIP LIFETIME</span>' ), 'Public card identifies VIP Lifetime while showing the matching badge.' );
     $roles = array( $settings['owner_role'] ); wp_set_current_user( $uid ); $seed();
     $_GET = array( 'tc_manage_configs' => '1', 'config_id' => (string) $config );
     $editor = TC_Owner_Editor::render();
-    $expect( 1 === preg_match( '/<option\b(?=[^>]*\bvalue="monthly")(?=[^>]*\bselected=)[^>]*>VIP — Monthly &amp; Lifetime<\/option>/', $editor ), 'Owner can select and see the persisted shared VIP setting.' );
-    $expect( str_contains( $editor, '>VIP Lifetime only</option>' ) && str_contains( $editor, '>Free Member</option>' ), 'Owner retains Free and Lifetime-only choices.' );
+    $expect( 1 === preg_match( '/<option\b(?=[^>]*\bvalue="lifetime")(?=[^>]*\bselected=)[^>]*>VIP Lifetime<\/option>/', $editor ), 'Owner sees VIP Lifetime selected for an older VIP release.' );
+    $expect( ! str_contains( $editor, 'value="monthly"' ) && str_contains( $editor, '>Free Member</option>' ), 'Owner chooses between Free and VIP Lifetime.' );
     $expect( 'monthly' === get_post_meta( $config, 'tc_tier', true ), 'Rendering/editing choices do not migrate the saved access key.' );
     WP_CLI::success( "Shared VIP integration: $checks assertions; actual entitlement policy, mocked Discord only." );
 } finally {

@@ -72,6 +72,10 @@ add_action(
 		$manager->add_control( 'timonconfigs_hero_alt', array( 'label' => __( 'Hero image alternative text', 'timonconfigs' ), 'description' => __( 'Describe your own replacement artwork. The bundled artwork has a descriptive default.', 'timonconfigs' ), 'section' => 'timonconfigs_home', 'type' => 'text' ) );
 		$manager->add_setting( 'timonconfigs_hero_motion', array( 'default' => true, 'sanitize_callback' => 'rest_sanitize_boolean' ) );
 		$manager->add_control( 'timonconfigs_hero_motion', array( 'label' => __( 'Enable subtle hero atmosphere', 'timonconfigs' ), 'description' => __( 'Visitors can pause it. Reduced-motion preferences are respected.', 'timonconfigs' ), 'section' => 'timonconfigs_home', 'type' => 'checkbox' ) );
+		foreach ( array( 'snow' => array( __( 'Falling snow', 'timonconfigs' ), __( 'Visitors can turn it off in the footer. It stays off when their device asks for reduced motion.', 'timonconfigs' ) ), 'hat' => array( __( 'Santa hat on the header logo', 'timonconfigs' ), __( 'Untick both winter options after the season.', 'timonconfigs' ) ) ) as $part => $labels ) {
+			$manager->add_setting( 'timonconfigs_winter_' . $part, array( 'default' => true, 'sanitize_callback' => 'rest_sanitize_boolean' ) );
+			$manager->add_control( 'timonconfigs_winter_' . $part, array( 'label' => $labels[0], 'description' => $labels[1], 'section' => 'timonconfigs_home', 'type' => 'checkbox' ) );
+		}
 		$manager->add_setting( 'timonconfigs_member_hero_image', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
 		$manager->add_control( new WP_Customize_Image_Control( $manager, 'timonconfigs_member_hero_image', array( 'label' => __( 'Member profile background artwork', 'timonconfigs' ), 'section' => 'timonconfigs_home' ) ) );
 
@@ -97,10 +101,8 @@ add_action(
 			) ) );
 		}
 
-		$manager->add_setting( 'timonconfigs_featured_plan', array( 'default' => 'lifetime', 'sanitize_callback' => static fn( $value ): string => in_array( $value, array( 'monthly', 'lifetime' ), true ) ? $value : 'lifetime' ) );
-		$manager->add_control( 'timonconfigs_featured_plan', array( 'label' => __( 'Most popular plan', 'timonconfigs' ), 'section' => 'timonconfigs_home', 'type' => 'select', 'choices' => array( 'monthly' => 'VIP Monthly', 'lifetime' => 'VIP Lifetime' ) ) );
 		$manager->add_setting( 'timonconfigs_vip_library_copy', array( 'default' => timonconfigs_vip_library_copy(), 'sanitize_callback' => 'sanitize_textarea_field' ) );
-		$manager->add_control( 'timonconfigs_vip_library_copy', array( 'label' => __( 'Shared VIP script-library benefit', 'timonconfigs' ), 'description' => __( 'Shown for both paid memberships. Keep the library quantity and your valuation accurate.', 'timonconfigs' ), 'section' => 'timonconfigs_home', 'type' => 'textarea' ) );
+		$manager->add_control( 'timonconfigs_vip_library_copy', array( 'label' => __( 'VIP Lifetime script-library benefit', 'timonconfigs' ), 'description' => __( 'Shown on the VIP Lifetime card. Keep the library quantity and your valuation accurate.', 'timonconfigs' ), 'section' => 'timonconfigs_home', 'type' => 'textarea' ) );
 		$plan_fields = timonconfigs_plan_defaults();
 		foreach ( $plan_fields as $plan_slug => $values ) {
 			foreach ( $values as $field_name => $default ) {

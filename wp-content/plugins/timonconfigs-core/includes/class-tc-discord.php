@@ -47,9 +47,10 @@ final class TC_Discord {
         $public = self::public_accounts();
         if ( ! $public && $pilot && ! self::pilot_ids( $s['pilot_ids'] ?? '' ) ) { return false; }
         if ( empty( $s['enabled'] ) || ( ! $testing && ! $pilot && ! $public && empty( $s['staging_confirmed'] ) ) || ! is_string( $s['client_secret'] ) || '' === $s['client_secret'] || 'https' !== wp_parse_url( home_url( '/' ), PHP_URL_SCHEME ) || ! function_exists( 'openssl_encrypt' ) ) { return false; }
-        foreach ( array( 'client_id', 'guild_id', 'free_role', 'monthly_role', 'lifetime_role' ) as $k ) { if ( ! self::snowflake( $s[ $k ] ?? null ) ) { return false; } }
-        $role_ids = array( $s['free_role'], $s['monthly_role'], $s['lifetime_role'] );
-        foreach ( array( 'staff_role', 'owner_role' ) as $key ) {
+        foreach ( array( 'client_id', 'guild_id', 'free_role', 'lifetime_role' ) as $k ) { if ( ! self::snowflake( $s[ $k ] ?? null ) ) { return false; } }
+        $role_ids = array( $s['free_role'], $s['lifetime_role'] );
+        // monthly_role is the retired subscription role: optional, stored only for members with time left.
+        foreach ( array( 'monthly_role', 'staff_role', 'owner_role' ) as $key ) {
             if ( ! empty( $s[ $key ] ) ) {
                 if ( ! self::snowflake( $s[ $key ] ) ) { return false; }
                 $role_ids[] = $s[ $key ];
@@ -62,7 +63,10 @@ final class TC_Discord {
         if ( ! current_user_can( 'manage_options' ) || ! is_array( $value ) ) { return is_array( $old ) ? $old : array(); }
         $out = array();
         foreach ( array( 'enabled', 'staging_confirmed', 'pkce', 'pilot_enabled' ) as $k ) { $out[ $k ] = empty( $value[ $k ] ) ? 0 : 1; }
-        foreach ( array( 'client_id', 'guild_id', 'free_role', 'monthly_role', 'lifetime_role', 'staff_role', 'owner_role' ) as $k ) { $out[ $k ] = self::snowflake( $value[ $k ] ?? null ) ? $value[ $k ] : ''; }
+        foreach ( array( 'client_id', 'guild_id', 'free_role', 'lifetime_role', 'staff_role', 'owner_role' ) as $k ) { $out[ $k ] = self::snowflake( $value[ $k ] ?? null ) ? $value[ $k ] : ''; }
+        // No longer an editable setting. Keep the stored ID so access already paid for is recognised until it ends.
+        $retired = $value['monthly_role'] ?? ( $old['monthly_role'] ?? '' );
+        $out['monthly_role'] = self::snowflake( $retired ) ? $retired : '';
         $out['pilot_ids'] = implode( "\n", self::pilot_ids( $value['pilot_ids'] ?? '' ) );
         $out['owner_ids'] = implode( "\n", self::pilot_ids( $value['owner_ids'] ?? '' ) );
         $out['secret_encrypted'] = $old['secret_encrypted'] ?? '';
@@ -79,11 +83,11 @@ final class TC_Discord {
         if ( is_array( $failure ) ) {
             echo '<div class="notice notice-warning"><p><strong>Last Discord verification failure (UTC)</strong>: ' . esc_html( (string) ( $failure['time'] ?? '' ) ) . ' — Stage: ' . esc_html( (string) ( $failure['stage'] ?? '' ) ) . '; Reason: ' . esc_html( (string) ( $failure['reason'] ?? '' ) ) . '; HTTP: ' . esc_html( (string) ( $failure['http'] ?? 0 ) ) . '</p><p>Only the most recent failed sign-in or membership verification is shown, for up to 24 hours. HTTP 0 means no HTTP status was recorded. No credentials or provider response bodies are stored.</p></div>';
         }
-        echo '<div class="wrap"><h1>Discord membership</h1><p>Disabled until configured. Public production access can be approved in TimonConfigs billing for real customer purchases; this allows any Discord account to sign in and overrides the restricted pilot list below. It does not grant Free, VIP, Staff or Owner access. Otherwise, confirm real staging account tests or enable the restricted pilot for up to 10 specified Discord user IDs. Scope: identify guilds.members.read. No role writes. Free accepts all verified plans; Monthly accepts Monthly or Lifetime; Lifetime accepts Lifetime only. Role cache expires after 60 seconds; API errors deny access.</p><p>Register this exact callback: <code>' . esc_html( home_url( '/?tc_discord_callback=1' ) ) . '</code></p><form method="post" action="options.php">';
+        echo '<div class="wrap"><h1>Discord membership</h1><p>Disabled until configured. Public production access can be approved in TimonConfigs billing for real customer purchases; this allows any Discord account to sign in and overrides the restricted pilot list below. It does not grant Free, VIP, Staff or Owner access. Otherwise, confirm real staging account tests or enable the restricted pilot for up to 10 specified Discord user IDs. Scope: identify guilds.members.read. No role writes. Free configs accept every verified member; VIP configs accept VIP members. Role cache expires after 60 seconds; API errors deny access.</p><p>Register this exact callback: <code>' . esc_html( home_url( '/?tc_discord_callback=1' ) ) . '</code></p><form method="post" action="options.php">';
         settings_fields( 'tc_discord' );
         foreach ( array( 'enabled' => 'Enable OAuth', 'pilot_enabled' => 'Restricted pilot: only the listed Discord users may sign in and access member files', 'staging_confirmed' => 'I confirmed IDs, policy and real account tests on isolated staging', 'pkce' => 'Send PKCE S256 (enable only after Discord application support is verified; not live verified by this code)' ) as $k => $label ) { echo '<p><label><input type="checkbox" name="' . esc_attr( self::OPTION . '[' . $k . ']' ) . '" value="1" ' . checked( ! empty( $s[ $k ] ), true, false ) . '> ' . esc_html( $label ) . '</label></p>'; }
         echo '<p><label>Pilot Discord user IDs (one per line, maximum 10)<br><textarea name="' . esc_attr( self::OPTION . '[pilot_ids]' ) . '" rows="4" cols="30">' . esc_textarea( $s['pilot_ids'] ?? '' ) . '</textarea></label></p><p>The pilot requires Enable OAuth and a valid allowlist. Use a private browser window signed out of WordPress. When public billing access is not approved, other Discord users are denied before account creation and removing an ID also blocks its existing member access. Approved public billing access overrides this pilot list, including when new checkout routing is paused so existing customers can still manage their purchases. Disabling the pilot alone does not approve public production access.</p>';
-        foreach ( array( 'client_id', 'guild_id', 'free_role', 'monthly_role', 'lifetime_role', 'staff_role', 'owner_role' ) as $k ) { echo '<p><label>' . esc_html( ucwords( str_replace( '_', ' ', $k ) ) ) . ' <input name="' . esc_attr( self::OPTION . '[' . $k . ']' ) . '" value="' . esc_attr( $s[ $k ] ?? '' ) . '" pattern="[0-9]{17,20}"></label></p>'; }
+        foreach ( array( 'client_id', 'guild_id', 'free_role', 'lifetime_role', 'staff_role', 'owner_role' ) as $k ) { echo '<p><label>' . esc_html( ucwords( str_replace( '_', ' ', $k ) ) ) . ' <input name="' . esc_attr( self::OPTION . '[' . $k . ']' ) . '" value="' . esc_attr( $s[ $k ] ?? '' ) . '" pattern="[0-9]{17,20}"></label></p>'; }
         echo '<p><label>Approved Owner Discord user IDs (one per line, maximum 10)<br><textarea name="' . esc_attr( self::OPTION . '[owner_ids]' ) . '" rows="4" cols="30">' . esc_textarea( $s['owner_ids'] ?? '' ) . '</textarea></label></p><p>Staff and Owner roles are optional and must use distinct role IDs. Badges show only these configured roles verified by Discord; arbitrary guild role names are not fetched. Frontend config management requires an approved Owner Discord user ID, its unique WordPress binding and an active WordPress login created through Discord OAuth2. It does not require a live Discord Owner role check on each edit or upload. Staff and Owner badges do not grant paid downloads, administrator access or additional Discord permissions. Pilot access remains a separate restriction.</p>';
         echo '<p>Client secret: ' . ( empty( $s['client_secret'] ) ? 'Not configured' : 'Configured (redacted)' ) . '</p><p><input type="password" autocomplete="new-password" name="' . esc_attr( self::OPTION ) . '[client_secret]" value="" aria-label="Replace client secret"></p><label><input type="checkbox" name="' . esc_attr( self::OPTION ) . '[clear_secret]" value="1">Clear stored secret (wp-config constant takes precedence)</label>';
         submit_button(); echo '</form></div>';
@@ -109,15 +113,13 @@ final class TC_Discord {
         if ( ! $uid ) { return 0; }
         return max( 0, (int) get_user_meta( $uid, '_tc_discord_attempt', true ) + 10 - time(), (int) get_user_meta( $uid, '_tc_discord_retry_until', true ) - time() );
     }
-    /** Only the two local membership checkouts can resume after OAuth. */
+    /** Only the local VIP Lifetime checkout can resume after OAuth. */
     private static function checkout_return( mixed $url ): string {
         if ( ! is_string( $url ) || strlen( $url ) > 2048 ) { return ''; }
-        foreach ( array( 'monthly', 'lifetime' ) as $plan ) {
-            $base = home_url( '/checkout/' . $plan . '/' );
-            if ( $url === $base ) { return $base; }
-            if ( str_starts_with( $url, $base . '?' ) && preg_match( '/^tc_billing_intent=([a-f0-9]{64})$/D', substr( $url, strlen( $base ) + 1 ), $match ) ) {
-                return add_query_arg( 'tc_billing_intent', $match[1], $base );
-            }
+        $base = home_url( '/checkout/lifetime/' );
+        if ( $url === $base ) { return $base; }
+        if ( str_starts_with( $url, $base . '?' ) && preg_match( '/^tc_billing_intent=([a-f0-9]{64})$/D', substr( $url, strlen( $base ) + 1 ), $match ) ) {
+            return add_query_arg( 'tc_billing_intent', $match[1], $base );
         }
         return '';
     }
@@ -344,7 +346,7 @@ final class TC_Discord {
             $base['member_verified'] = true;
             foreach ( array( 'lifetime', 'monthly', 'free' ) as $tier ) { if ( in_array( $s[ $tier . '_role' ], $member['roles'], true ) ) { $base['state'] = $tier; break; } }
             // These are product labels for configured, verified immutable role IDs, not arbitrary guild role names.
-            foreach ( array( 'free' => 'Free Member', 'monthly' => 'VIP Monthly', 'lifetime' => 'VIP Lifetime', 'staff' => 'Staff', 'owner' => 'Owner' ) as $key => $label ) {
+            foreach ( array( 'free' => 'Free Member', 'monthly' => 'VIP Member', 'lifetime' => 'VIP Lifetime', 'staff' => 'Staff', 'owner' => 'Owner' ) as $key => $label ) {
                 if ( ! empty( $s[ $key . '_role' ] ) && in_array( $s[ $key . '_role' ], $member['roles'], true ) ) { $base['badges'][ $key ] = $label; }
             }
             $base['staff_verified'] = isset( $base['badges']['staff'] );

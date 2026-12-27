@@ -58,7 +58,7 @@ wp rewrite structure '/%postname%/' --hard
 
 routes=(
   / /configs/ '/configs/?tier=free' /games/ /pricing/ /reviews/ /faq/ /contact/
-  /video-showcase/ /vip-monthly/ /vip-lifetime/
+  /video-showcase/ /vip-lifetime/
   /apex-legends-configs/ /call-of-duty-configs/ /fortnite-configs/
   /rainbow-six-siege-configs/ /rust-configs/ /ea-sports-fc-configs/ /nba-2k-configs/
   /cronus-zen-configs/ /xim-matrix-configs/

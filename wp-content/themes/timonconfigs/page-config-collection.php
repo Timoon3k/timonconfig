@@ -17,7 +17,7 @@ $base_url = (string) get_permalink( $page_id );
 $access_labels = TC_Catalog::tier_labels();
 $selected = array();
 foreach ( array( 'game', 'device', 'tier', 'input', 'platform', 'config_search' ) as $key ) {
-	$selected[ $key ] = TC_Catalog::request_value( $key );
+	$selected[ $key ] = 'tier' === $key ? TC_Catalog::request_tier() : TC_Catalog::request_value( $key );
 	if ( in_array( $key, array( 'game', 'device', 'tier' ), true ) && ! empty( $collection[ $key ] ) ) { $selected[ $key ] = (string) $collection[ $key ]; }
 }
 $terms = array();
@@ -76,7 +76,7 @@ get_header();
 	</div></section>
 	<section class="tc-section"><div class="tc-shell tc-collection-guidance">
 		<article><p class="tc-eyebrow">BEFORE YOU INSTALL</p><h2>Match the release to your setup.</h2><p>Check the named game edition, device, input method, supported platform and version on each configuration. Follow its Guide and Values, and keep a backup before changing your setup.</p><a class="tc-text-link" href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">Read the setup FAQ <?php echo timonconfigs_icon( 'arrow' ); // phpcs:ignore ?></a></article>
-		<article><p class="tc-eyebrow">MEMBER ACCESS</p><h2>Check your Free or VIP access.</h2><p>Each release shows its access requirement. Downloads continue to use your verified Discord account and the membership attached to that release.</p><div class="tc-actions"><a class="tc-button" href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">Compare access plans</a><a class="tc-button tc-button--ghost" href="<?php echo esc_url( home_url( '/contact/#community' ) ); ?>">Get setup help</a></div></article>
+		<article><p class="tc-eyebrow">MEMBER ACCESS</p><h2>Check your Free or VIP access.</h2><p>Each release shows its access requirement. Downloads continue to use your verified Discord account and the access level of that release.</p><div class="tc-actions"><a class="tc-button" href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">See VIP Lifetime</a><a class="tc-button tc-button--ghost" href="<?php echo esc_url( home_url( '/contact/#community' ) ); ?>">Get setup help</a></div></article>
 	</div></section>
 </main>
 <?php get_footer(); ?>

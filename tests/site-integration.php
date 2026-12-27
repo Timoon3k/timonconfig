@@ -30,8 +30,8 @@ $tc_site_die_filter = static function (): Closure {
 };
 
 try {
-	$tc_site_expected_slugs = array( 'home', 'pricing', 'games', 'reviews', 'faq', 'contact', 'video-showcase', 'vip-monthly', 'vip-lifetime', 'terms-of-service', 'privacy-policy', 'refund-policy' );
-	$tc_site_expect( array_keys( TC_Site::pages() ) === $tc_site_expected_slugs, 'all twelve canonical editorial page definitions are present' );
+	$tc_site_expected_slugs = array( 'home', 'pricing', 'games', 'reviews', 'faq', 'contact', 'video-showcase', 'vip-lifetime', 'terms-of-service', 'privacy-policy', 'refund-policy' );
+	$tc_site_expect( array_keys( TC_Site::pages() ) === $tc_site_expected_slugs, 'all eleven canonical editorial page definitions are present' );
 	$tc_site_expect( ! array_key_exists( 'configs', TC_Site::pages() ), 'Configs remains a CPT archive rather than a duplicate Page' );
 	$tc_site_type = get_post_type_object( 'tc_config' );
 	$tc_site_expect( $tc_site_type && 'configs' === $tc_site_type->has_archive, 'the original configuration archive is preserved' );
@@ -59,7 +59,7 @@ try {
 	$tc_site_existing_fixtures = array_map( static fn( int $id ): array => $tc_site_snapshot( get_post( $id ) ), array_slice( $tc_site_post_ids, 0, 2 ) );
 	$tc_site_configs_pages_before = get_posts( array( 'post_type' => 'page', 'name' => 'configs', 'post_status' => array_values( get_post_stati() ), 'posts_per_page' => -1, 'fields' => 'ids' ) );
 	$tc_site_first = TC_Site::install();
-	$tc_site_expect( ! is_wp_error( $tc_site_first ) && count( $tc_site_first ) === 12, 'explicit installation returns twelve canonical page IDs' );
+	$tc_site_expect( ! is_wp_error( $tc_site_first ) && count( $tc_site_first ) === 11, 'explicit installation returns eleven canonical page IDs' );
 	$tc_site_second = TC_Site::install();
 	$tc_site_expect( $tc_site_first === $tc_site_second, 'repeat installation returns the same IDs without duplicates' );
 	foreach ( $tc_site_first as $slug => $id ) {

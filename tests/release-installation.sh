@@ -4,8 +4,8 @@
 set -euo pipefail
 
 test_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-theme_zip="$(realpath "${1:-$test_root/artifacts/timonconfigs-theme-0.17.3.zip}")"
-core_zip="$(realpath "${2:-$test_root/artifacts/timonconfigs-core-1.3.3.zip}")"
+theme_zip="$(realpath "${1:-$test_root/artifacts/timonconfigs-theme-0.18.0.zip}")"
+core_zip="$(realpath "${2:-$test_root/artifacts/timonconfigs-core-1.4.0.zip}")"
 wp_image='wordpress:6.8.3-php8.2-apache'
 cli_image='wordpress:cli-php8.2'
 db_image='mariadb:11.4'
@@ -159,7 +159,7 @@ $woo_config = TC_Woo_Bridge::config();
 $expect( empty( $woo_config['enabled'] ) && 0 === $woo_config['monthly_product'] && 0 === $woo_config['lifetime_product'], 'fresh installation cannot enable payment delivery or invent product IDs' );
 $expect( ! function_exists( 'WC' ) && ! TC_Woo_Bridge::checkout_ready(), 'standalone theme and plugin activate safely without the external WooCommerce dependency' );
 $expect( ! defined( 'TIMONCONFIGS_WOO_DISCORD_BOT_TOKEN' ), 'packages do not invent Discord server credentials' );
-$expect( '€29.99' === TC_Woo_Bridge::display_price( 'monthly' ) && '€80' === TC_Woo_Bridge::display_price( 'lifetime' ), 'the bridge preserves the approved EUR offer without creating charges' );
+$expect( '€80' === TC_Woo_Bridge::display_price( 'lifetime' ), 'the bridge preserves the approved EUR offer without creating charges' );
 $unavailable = null;
 $die_handler = static function ( mixed $message, mixed $title, mixed $args ) use ( &$unavailable ): never {
 	$unavailable = is_array( $args ) ? ( $args['response'] ?? null ) : null;
@@ -168,7 +168,7 @@ $die_handler = static function ( mixed $message, mixed $title, mixed $args ) use
 $die_filter = static fn(): Closure => $die_handler;
 add_filter( 'wp_die_handler', $die_filter, PHP_INT_MAX );
 try {
-	TC_Woo_Bridge::checkout( 'monthly' );
+	TC_Woo_Bridge::checkout( 'lifetime' );
 } catch ( RuntimeException $exception ) {
 	if ( 'tc_release_checkout_unavailable' !== $exception->getMessage() ) { throw $exception; }
 } finally {
@@ -194,7 +194,7 @@ $expect( ! get_registered_meta_keys( 'post', 'tc_config' )['_tc_values_content']
 $expect( true === TC_Config_Content::validate_fields( array( 'tc_guide_content' => 'Test only' ) ), 'content-only validation uses a safe restricted default' );
 
 $first = TC_Site::install();
-$expect( ! is_wp_error( $first ) && 12 === count( $first ), 'twelve canonical editorial page IDs are provisioned' );
+$expect( ! is_wp_error( $first ) && 11 === count( $first ), 'eleven canonical editorial page IDs are provisioned' );
 $expect( class_exists( 'TC_Legal' ) && TC_Legal::ready(), 'the explicitly supplied seller profile and bundled legal documents are available' );
 TC_Site::maybe_publish_owner_legal_release();
 foreach ( TC_Legal::pages() as $legal_slug => $legal_title ) {
@@ -241,7 +241,9 @@ foreach ( $flagships as $draft ) {
 $expect( 0 === (int) wp_count_posts( 'tc_config' )->publish, 'fresh installation publishes no configurations' );
 $expect( array() === get_option( 'timonconfigs_checkout_urls', array() ), 'no product checkout settings are invented' );
 $expect( '' === TC_Checkout::get_destination( 'monthly' ) && '' === TC_Checkout::get_destination( 'lifetime' ), 'both external checkout destinations are retired' );
-$expect( home_url( '/checkout/monthly/' ) === TC_Checkout::get_checkout_url( 'monthly' ) && home_url( '/checkout/lifetime/' ) === TC_Checkout::get_checkout_url( 'lifetime' ), 'both local checkout routes are available for Ticket Tool links' );
+$expect( '' === TC_Checkout::get_checkout_url( 'monthly' ) && home_url( '/checkout/lifetime/' ) === TC_Checkout::get_checkout_url( 'lifetime' ), 'only the local VIP Lifetime checkout is available for Ticket Tool links' );
+$expect( ! get_page_by_path( 'vip-monthly' ) && TC_Checkout::is_retired_path( '/vip-monthly/' ), 'a fresh installation has no subscription page and redirects its old address' );
+$expect( 'PL' === TC_Language::country_of( '5.172.255.1' ) && 8 === count( TC_Language::names() ), 'the packaged country tables and languages work' );
 $retired_urls = array( 'monthly' => 'https://upgrade.chat/release-old-monthly', 'lifetime' => 'https://upgrade.chat/release-old-lifetime' );
 update_option( 'timonconfigs_checkout_urls', $retired_urls, false );
 $expect( '' === TC_Checkout::get_destination( 'monthly' ) && '' === TC_Checkout::get_destination( 'lifetime' ) && $retired_urls === get_option( 'timonconfigs_checkout_urls' ), 'old checkout URLs are preserved but cannot redirect a new purchase' );

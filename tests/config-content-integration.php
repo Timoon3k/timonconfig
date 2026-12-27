@@ -22,7 +22,7 @@ try {
     $seed=static function() use($uid,$call):void{update_user_meta($uid,'_tc_discord_token',$call('encrypt',wp_json_encode(array('access_token'=>'fixture-access','refresh_token'=>'fixture-refresh','expires'=>time()+3600))));delete_user_meta($uid,'_tc_discord_status');delete_user_meta($uid,'_tc_discord_attempt');};
     $id=wp_insert_post(array('post_type'=>'tc_config','post_status'=>'publish','post_title'=>'LOCAL GUIDE FIXTURE','meta_input'=>array('tc_tier'=>'monthly','tc_release_status'=>'available')),true);if(is_wp_error($id)){throw new RuntimeException('Fixture config failed.');}$posts[]=$id;
     $assert( true === TC_Config_Content::validate_fields( array( 'tc_guide_content' => 'Content-only draft' ) ), 'Content-only create validates with conservative policy.' );
-    $assert( true === TC_Config_Content::save_fields( $id, array( 'tc_guide_content' => 'Content-only draft' ) ) && 'monthly' === get_post_meta( $id, '_tc_guide_visibility', true ), 'Content-only save uses the same monthly default as prevalidation.' );
+    $assert( true === TC_Config_Content::save_fields( $id, array( 'tc_guide_content' => 'Content-only draft' ) ) && 'lifetime' === get_post_meta( $id, '_tc_guide_visibility', true ), 'Content-only save uses the same VIP default as prevalidation.' );
     $original_content_meta = get_post_meta( $id, '_tc_guide_content', true );
     $corrupt_meta = static function( $value, $object_id, $key, $single ) use ( $id ) { return $object_id === $id && '_tc_guide_content' === $key ? array( array( 'corrupt' ) ) : $value; };
     add_filter( 'get_post_metadata', $corrupt_meta, 10, 4 );
@@ -30,7 +30,7 @@ try {
         $assert( is_wp_error( TC_Config_Content::validate_fields( array( 'tc_guide_visibility' => 'free' ), $id ) ), 'Pure prevalidation rejects corrupt inherited content before a post edit.' );
         $assert( is_wp_error( TC_Config_Content::save_fields( $id, array( 'tc_guide_visibility' => 'free' ) ) ), 'Persistence rejects the same corrupt inherited content.' );
     } finally { remove_filter( 'get_post_metadata', $corrupt_meta, 10 ); }
-    $assert( $original_content_meta === get_post_meta( $id, '_tc_guide_content', true ) && 'monthly' === get_post_meta( $id, '_tc_guide_visibility', true ), 'Rejected inherited data leaves content and policy unchanged.' );
+    $assert( $original_content_meta === get_post_meta( $id, '_tc_guide_content', true ) && 'lifetime' === get_post_meta( $id, '_tc_guide_visibility', true ), 'Rejected inherited data leaves content and policy unchanged.' );
     $guide="<h3>SETUP-SECRET-GUIDE</h3>\n<ol><li>First</li><li>Second</li></ol><table><tr><th>Mode</th><td>Test</td></tr></table><pre>line 1\nline 2</pre><code>A &lt; 10 &amp;&amp; B</code><img src=\"https://example.org/public.png\" onerror=\"alert(1)\"><script>alert(2)</script>";
     $values="VALUES-SECRET\r\nA = <10>;\nB = \\\"quoted\\\";\n";
     $result=TC_Config_Content::save_fields($id,array('tc_guide_content'=>$guide,'tc_guide_visibility'=>'monthly','tc_values_content'=>$values,'tc_values_visibility'=>'lifetime'));

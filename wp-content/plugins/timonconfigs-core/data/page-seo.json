@@ -11,14 +11,9 @@
       "description": "Explore TimonConfigs game config collections for Apex Legends, Call of Duty and more. Check supported devices, release status and setup details."
     },
     "pricing": {
-      "title": "TimonConfigs Pricing | Free, Monthly & Lifetime Access",
+      "title": "TimonConfigs Pricing | VIP Lifetime, One Payment",
       "focus_keyword": "TimonConfigs pricing",
-      "description": "Compare TimonConfigs pricing for Free, VIP Monthly and VIP Lifetime access. Review included materials, renewal terms and payment options before choosing."
-    },
-    "vip-monthly": {
-      "title": "TimonConfigs VIP Monthly | Monthly Config Access",
-      "focus_keyword": "TimonConfigs VIP Monthly",
-      "description": "Explore TimonConfigs VIP Monthly configuration access. Review included releases, covered updates, Discord access, recurring billing and cancellation terms."
+      "description": "See TimonConfigs pricing: one VIP Lifetime package, paid once. Review the included configs, license terms and payment by Stripe, debit card or PayPal."
     },
     "vip-lifetime": {
       "title": "TimonConfigs VIP Lifetime | One-Time Config Access",
@@ -31,9 +26,9 @@
       "description": "Read TimonConfigs reviews from the Discord vouches channel. View community messages with their original wording, author, date and source link."
     },
     "faq": {
-      "title": "TimonConfigs FAQ | Configs, Devices & Memberships",
+      "title": "TimonConfigs FAQ | Configs, Devices & VIP Lifetime",
       "focus_keyword": "TimonConfigs FAQ",
-      "description": "Read the TimonConfigs FAQ for device compatibility, configuration setup, Free and VIP access, Discord sign-in, checkout and membership questions."
+      "description": "Read the TimonConfigs FAQ for device compatibility, configuration setup, free configs, VIP Lifetime access, Discord sign-in and checkout questions."
     },
     "contact": {
       "title": "Cronus Zen Discord & XIM Matrix Support | TimonConfigs",
@@ -61,9 +56,9 @@
       "description": "Read the TimonConfigs privacy policy for website and Discord account data, cookies, payment providers, support correspondence and privacy contact options."
     },
     "refund-policy": {
-      "title": "TimonConfigs Refund Policy | Refunds & Cancellation",
+      "title": "TimonConfigs Refund Policy | Refunds & Withdrawal",
       "focus_keyword": "TimonConfigs refund policy",
-      "description": "Read the TimonConfigs refund policy for digital-access requests, recurring subscription cancellation, support procedures and statutory consumer rights."
+      "description": "Read the TimonConfigs refund policy for digital-access requests, the statutory right of withdrawal, support procedures and consumer rights."
     },
     "xim-matrix-apex-legends": {
       "title": "XIM Matrix Apex Legends Configs & Settings | TimonConfigs",
@@ -204,24 +199,24 @@
       "description": "Open your TimonConfigs downloads to view protected configurations available to your verified Discord account and current Free or VIP membership."
     },
     "cart": {
-      "title": "TimonConfigs Cart | Review Your Selected Plan",
+      "title": "TimonConfigs Cart | Review Your VIP Lifetime Order",
       "focus_keyword": "TimonConfigs cart",
-      "description": "Review your TimonConfigs cart before checkout. Check the selected membership, billing period and order total before continuing to payment."
+      "description": "Review your TimonConfigs cart before checkout. Check your VIP Lifetime order and the one-time total before continuing to payment."
     },
     "checkout": {
-      "title": "TimonConfigs Checkout | Membership Payment",
+      "title": "TimonConfigs Checkout | VIP Lifetime Payment",
       "focus_keyword": "TimonConfigs checkout",
-      "description": "Complete your TimonConfigs checkout with your connected Discord account. Review the selected membership, billing details, payment method and final total."
+      "description": "Complete your TimonConfigs checkout with your connected Discord account. Review VIP Lifetime, billing details, payment method and the final total."
     },
     "myaccount": {
-      "title": "TimonConfigs My Account | Orders & Subscriptions",
+      "title": "TimonConfigs My Account | Your Orders",
       "focus_keyword": "TimonConfigs my account",
-      "description": "Open TimonConfigs My Account to review the orders and subscription options linked to your signed-in account. Contact support if a purchase is not listed."
+      "description": "Open TimonConfigs My Account to review the orders linked to your signed-in account. Contact support if a purchase is not listed."
     },
     "shop": {
-      "title": "TimonConfigs Memberships | Monthly & Lifetime Plans",
-      "focus_keyword": "TimonConfigs memberships",
-      "description": "Compare TimonConfigs memberships and review the current Monthly and Lifetime plan details. Check the included access and billing terms before purchase."
+      "title": "TimonConfigs VIP Lifetime | One-Time Membership",
+      "focus_keyword": "TimonConfigs VIP Lifetime",
+      "description": "Get TimonConfigs VIP Lifetime with one payment. Check the included access, covered updates and license terms before you buy."
     }
   },
   "platforms": {

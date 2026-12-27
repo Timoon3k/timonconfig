@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const ROUTES = [
   '/', '/configs/', '/configs/?tier=free', '/games/', '/pricing/',
-  '/vip-monthly/', '/vip-lifetime/', '/apex-legends-configs/',
+  '/vip-lifetime/', '/apex-legends-configs/',
   '/cronus-zen-configs/', '/xim-matrix-configs/',
   '/call-of-duty-configs/', '/fortnite-configs/', '/rainbow-six-siege-configs/',
   '/rust-configs/', '/ea-sports-fc-configs/', '/nba-2k-configs/',

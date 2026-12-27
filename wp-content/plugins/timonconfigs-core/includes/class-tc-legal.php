@@ -6,7 +6,7 @@ final class TC_Legal {
 	private const OPTION = 'timonconfigs_legal';
 	private const MANIFEST = 'timonconfigs_legal_published';
 	private const NONCE = 'tc_legal_publish';
-	private const VERSION = '2026-10-26';
+	private const VERSION = '2026-12-27';
 
 	public static function init(): void {
 		add_action( 'admin_menu', static function (): void { add_options_page( 'Legal documents', 'Legal documents', 'manage_options', 'tc-legal', array( __CLASS__, 'admin' ) ); } );
@@ -35,7 +35,7 @@ final class TC_Legal {
 		}
 		if ( '' !== $out['seller_email'] && ! is_email( $out['seller_email'] ) ) { return self::error( 'email', 'Provide a valid seller contact email or leave it empty until supplied.' ); }
 		$out['prices_confirmed'] = in_array( $value['prices_confirmed'] ?? null, array( true, 1, '1' ), true );
-		if ( ! $out['prices_confirmed'] ) { return self::error( 'prices', 'Confirm that €29.99 monthly and €80 once are the final customer totals, including applicable tax.' ); }
+		if ( ! $out['prices_confirmed'] ) { return self::error( 'prices', 'Confirm that €80 once is the final customer total, including applicable tax.' ); }
 		return $out;
 	}
 	public static function ready(): bool { return ! is_wp_error( self::validate_profile( self::profile() ) ); }
@@ -211,7 +211,7 @@ final class TC_Legal {
 			else { echo '<input class="regular-text" type="' . ( 'seller_email' === $name ? 'email' : 'text' ) . '" id="tc-legal-' . esc_attr( $name ) . '" name="profile[' . esc_attr( $name ) . ']" value="' . esc_attr( $value ) . '" ' . ( 'seller_name' === $name ? 'required' : '' ) . '>'; }
 			echo '</td></tr>';
 		}
-		echo '</table><p><label><input type="checkbox" name="profile[prices_confirmed]" value="1" required ' . checked( in_array( $profile['prices_confirmed'] ?? null, array( true, 1, '1' ), true ), true, false ) . '> €29.99 monthly and €80 once are the final customer totals, including applicable tax. These documents preserve statutory consumer rights and do not assert a completed withdrawal waiver.</label></p>';
+		echo '</table><p><label><input type="checkbox" name="profile[prices_confirmed]" value="1" required ' . checked( in_array( $profile['prices_confirmed'] ?? null, array( true, 1, '1' ), true ), true, false ) . '> €80 once is the final customer total, including applicable tax. These documents preserve statutory consumer rights and do not assert a completed withdrawal waiver.</label></p>';
 		submit_button( 'Save seller information and publish policies' ); echo '</form>';
 		if ( self::published() ) { echo '<h2>Published documents</h2><ul>'; foreach ( self::pages() as $slug => $title ) { echo '<li><a href="' . esc_url( home_url( '/' . $slug . '/' ) ) . '">' . esc_html( $title ) . '</a></li>'; } echo '</ul>'; }
 		echo '</div>';

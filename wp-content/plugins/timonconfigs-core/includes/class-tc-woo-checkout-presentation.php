@@ -1,6 +1,7 @@
 <?php
 /**
- * English-only, Discord-first frontend for digital VIP checkouts.
+ * Discord-first frontend for the VIP Lifetime checkout, in the visitor's language when a
+ * complete WordPress + WooCommerce language pack is installed and in English otherwise.
  * WooCommerce remains the authoritative payment, tax and order processor.
  * Never fabricate billing address values or intercept gateway data.
  */
@@ -15,6 +16,7 @@ final class TC_Woo_Checkout_Presentation {
         add_action( 'wp', array( __CLASS__, 'enable_checkout_translations' ), 25 );
         add_action( 'template_redirect', array( __CLASS__, 'require_discord' ), 8 );
         add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'minimal_fields' ), 50 );
+        add_filter( 'woocommerce_checkout_required_field_notice', array( __CLASS__, 'required_field_notice' ), 10, 3 );
         add_filter( 'woocommerce_checkout_registration_enabled', '__return_false' );
         add_filter( 'pre_option_woocommerce_enable_guest_checkout', array( __CLASS__, 'disable_guest_checkout' ) );
         add_action( 'wp', array( __CLASS__, 'hide_woocommerce_login' ), 20 );
@@ -38,16 +40,25 @@ final class TC_Woo_Checkout_Presentation {
     /** Only this site's digital VIP membership checkout is simplified. */
     private static function vip_cart(): bool {
         if ( ! function_exists( 'WC' ) || ! WC()->cart || ! class_exists( 'TC_Woo_Bridge' ) ) { return false; }
-        $config = TC_Woo_Bridge::config();
-        $ids = array_filter( array( absint( $config['monthly_product'] ?? 0 ), absint( $config['lifetime_product'] ?? 0 ) ) );
-        if ( ! $ids || ! WC()->cart->get_cart() || WC()->cart->needs_shipping() ) { return false; }
+        $lifetime = absint( TC_Woo_Bridge::config()['lifetime_product'] ?? 0 );
+        if ( ! $lifetime || ! WC()->cart->get_cart() || WC()->cart->needs_shipping() ) { return false; }
         foreach ( WC()->cart->get_cart() as $item ) {
-            if ( ! in_array( absint( $item['product_id'] ?? 0 ), $ids, true ) ) { return false; }
+            if ( $lifetime !== absint( $item['product_id'] ?? 0 ) ) { return false; }
         }
         return true;
     }
 
-    /** WC-AJAX does not have a queried page: apply English before validation starts. */
+    /** English unless this visitor's language has complete language packs on the server. */
+    private static function locale(): string {
+        return class_exists( 'TC_Language' ) ? TC_Language::checkout_locale() : 'en_US';
+    }
+
+    private static function use_locale(): void {
+        $locale = self::locale();
+        if ( function_exists( 'switch_to_locale' ) && $locale !== determine_locale() ) { switch_to_locale( $locale ); }
+    }
+
+    /** WC-AJAX does not have a queried page: apply the language before validation starts. */
     private static function checkout_ajax(): bool {
         if ( ! isset( $_GET['wc-ajax'] ) || ! is_string( $_GET['wc-ajax'] ) ) { return false; }
         $endpoint = sanitize_key( wp_unslash( $_GET['wc-ajax'] ) );
@@ -55,9 +66,7 @@ final class TC_Woo_Checkout_Presentation {
     }
 
     public static function ajax_checkout_locale(): void {
-        if ( self::checkout_ajax() && function_exists( 'switch_to_locale' ) && 'en_US' !== determine_locale() ) {
-            switch_to_locale( 'en_US' );
-        }
+        if ( self::checkout_ajax() ) { self::use_locale(); }
     }
 
     /** Hide Woo's independent logout action, not WordPress/Discord authentication. */
@@ -82,13 +91,13 @@ final class TC_Woo_Checkout_Presentation {
      */
     public static function enable_checkout_translations(): void {
         if ( self::$translate_vip_checkout || ( ! self::checkout_page() && ! self::checkout_ajax() ) ) { return; }
-        if ( ! self::vip_cart() ) { return; }
+        if ( ! self::vip_cart() || 'en_US' !== self::locale() ) { return; }
         self::$translate_vip_checkout = true;
         add_filter( 'gettext', array( __CLASS__, 'english_checkout_gettext' ), 100, 3 );
         add_filter( 'gettext_with_context', array( __CLASS__, 'english_checkout_gettext_context' ), 100, 4 );
     }
 
-    /** Prevent Polish WooCommerce strings from leaking into otherwise English checkout. */
+    /** Prevent site-language WooCommerce strings from leaking into an English checkout. */
     public static function english_checkout_gettext( $translation, $text, $domain ) {
         if ( ! self::$translate_vip_checkout ) { return $translation; }
         $domains = array( 'woocommerce', 'woocommerce-gateway-stripe', 'woocommerce-paypal-payments', 'arraysubs', 'default' );
@@ -99,7 +108,7 @@ final class TC_Woo_Checkout_Presentation {
         return self::english_checkout_gettext( $translation, $text, $domain );
     }
 
-    /** English checkout privacy notice; the merchant's actual policy remains linked. */
+    /** Checkout privacy notice; the merchant's actual policy remains linked. */
     public static function checkout_privacy_notice( $text, $type = '' ) {
         if ( ! self::vip_checkout_context() || ( $type && 'checkout' !== $type ) ) { return $text; }
         $privacy_url = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
@@ -114,11 +123,9 @@ final class TC_Woo_Checkout_Presentation {
         return self::checkout_page() && self::vip_cart() ? 'Pay securely' : $text;
     }
 
-    /** Force English labels without changing the admin dashboard's language. */
+    /** Set the checkout language without changing the admin dashboard's language. */
     public static function checkout_locale(): void {
-        if ( self::checkout_page() && function_exists( 'switch_to_locale' ) && 'en_US' !== determine_locale() ) {
-            switch_to_locale( 'en_US' );
-        }
+        if ( self::checkout_page() ) { self::use_locale(); }
     }
 
     public static function require_discord(): void {
@@ -129,14 +136,7 @@ final class TC_Woo_Checkout_Presentation {
         // Discord owns the login flow; the OAuth callback returns to /account/.
         // Preserve the selected VIP product through the OAuth round trip when possible.
         $target = '';
-        if ( self::checkout_page() && self::vip_cart() && function_exists( 'WC' ) ) {
-            $config = TC_Woo_Bridge::config();
-            $items = WC()->cart->get_cart();
-            $first = reset( $items );
-            $id = absint( $first['product_id'] ?? 0 );
-            if ( $id && $id === absint( $config['monthly_product'] ?? 0 ) ) { $target = home_url( '/checkout/monthly/' ); }
-            if ( $id && $id === absint( $config['lifetime_product'] ?? 0 ) ) { $target = home_url( '/checkout/lifetime/' ); }
-        }
+        if ( self::checkout_page() && self::vip_cart() ) { $target = home_url( '/checkout/lifetime/' ); }
         wp_safe_redirect( TC_Discord::login_url( $target ), 302 );
         exit;
     }
@@ -149,6 +149,16 @@ final class TC_Woo_Checkout_Presentation {
 
     public static function disable_guest_checkout( $enabled ) {
         return self::vip_cart() ? 'no' : $enabled;
+    }
+
+    /** Name the field exactly as its own label does. WooCommerce's "Billing" prefix would leave a half-translated message. */
+    public static function required_field_notice( $notice, $field_label = '', $key = '' ) {
+        if ( ! is_string( $key ) || ! str_starts_with( $key, 'billing_' ) || ! function_exists( 'WC' ) || ! WC()->checkout() ) { return $notice; }
+        $label = WC()->checkout()->get_checkout_fields( 'billing' )[ $key ]['label'] ?? '';
+        if ( ! is_string( $label ) || '' === $label ) { return $notice; }
+        if ( class_exists( 'TC_Language' ) ) { $label = TC_Language::checkout_text( $label ); }
+        /* translators: %s: field name */
+        return sprintf( __( '%s is a required field.', 'woocommerce' ), '<strong>' . esc_html( $label ) . '</strong>' );
     }
 
     public static function minimal_fields( array $fields ): array {
@@ -188,29 +198,14 @@ final class TC_Woo_Checkout_Presentation {
         return $fields;
     }
 
-    /** A single PayPal method per plan: official PayPal cannot automatically renew ArraySubs. */
+    /** VIP Lifetime is paid once: never offer a recurring-only PayPal method. */
     public static function plan_gateways( array $gateways ): array {
-        if ( ! self::vip_cart() ) { return $gateways; }
-        $config = TC_Woo_Bridge::config();
-        $monthly = absint( $config['monthly_product'] ?? 0 );
-        $lifetime = absint( $config['lifetime_product'] ?? 0 );
-        $items = WC()->cart->get_cart();
-        $pids = array_unique( array_map( static fn( $item ): int => absint( $item['product_id'] ?? 0 ), $items ) );
-        if ( 1 !== count( $pids ) ) { return $gateways; }
-        if ( $monthly && $monthly === reset( $pids ) ) {
-            // Do not offer the official one-off PayPal on recurring orders.
-            foreach ( array( 'ppcp-gateway', 'ppcp-credit-card-gateway', 'ppcp-pay-later', 'paypal' ) as $key ) {
-                unset( $gateways[ $key ] );
-            }
-        } elseif ( $lifetime && $lifetime === reset( $pids ) ) {
-            unset( $gateways['arraysubs_paypal'] );
-        }
+        if ( self::vip_cart() ) { unset( $gateways['arraysubs_paypal'] ); }
         return $gateways;
     }
 
     public static function gateway_title( $title, $gateway_id ) {
         if ( ! self::checkout_page() || ! self::vip_cart() ) { return $title; }
-        if ( 'arraysubs_paypal' === $gateway_id ) { return 'PayPal — Automatic monthly subscription'; }
         if ( 'ppcp-gateway' === $gateway_id ) { return 'PayPal — One-time payment'; }
         return $title;
     }

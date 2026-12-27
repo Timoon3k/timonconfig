@@ -47,7 +47,7 @@ try {
 		delete_user_meta( $uid, '_tc_discord_status' );
 		delete_user_meta( $uid, '_tc_discord_attempt' );
 	};
-	foreach ( array( 'free' => 'Free Member', 'monthly' => 'VIP Monthly', 'lifetime' => 'VIP Lifetime', 'unverified' => 'Verification required', 'unavailable' => 'Verification unavailable' ) as $state => $label ) {
+	foreach ( array( 'free' => 'Free Member', 'monthly' => 'VIP access active', 'lifetime' => 'Your license', 'unverified' => 'Verification required', 'unavailable' => 'Verification unavailable' ) as $state => $label ) {
 		$roles = isset( $settings[ $state . '_role' ] ) ? array( $settings[ $state . '_role' ] ) : array();
 		if ( 'monthly' === $state ) { $roles[] = $settings['free_role']; }
 		$mode = 'unavailable' === $state ? 'error' : 'ok';
@@ -57,12 +57,13 @@ try {
 		$assert( ( 'unavailable' !== $state ) === ( $identity['member_verified'] ?? false ), 'Verified server membership is independent of entitlement roles and false on API failure: ' . $state );
 		$assert( str_contains( $html, 'data-state="' . $state . '"' ) && str_contains( $html, $label ), 'Dashboard matches real server-derived state: ' . $state );
 		$assert( str_contains( $html, esc_html( $name ) ) && ! str_contains( $html, '<script>' ), 'Owner name is escaped: ' . $state );
+		$assert( 1 === preg_match_all( '/<article class="tc-member-plan\b/', $html ) && ! preg_match( '/monthly/i', preg_replace( '/data-state="monthly"|tc-member-[a-z_-]*monthly/', '', $html ) ), 'The member panel offers VIP Lifetime only: ' . $state );
 		$assert( 3 === substr_count( $html, 'class="tc-member-quick__card"' ), 'Three contextual profile actions: ' . $state );
 		$assert( str_contains( $html, 'tc-member-avatar--placeholder' ), 'Missing avatar has a stable fallback: ' . $state );
 		$assert( ! str_contains( $html, 'synthetic-access' ) && ! str_contains( $html, 'PRIVATE upstream error' ), 'No credentials/provider diagnostics in markup: ' . $state );
 		$assert( ! str_contains( $html, 'tc_download=' ) && ! str_contains( $html, '/var/lib/' ), 'Dashboard has no download grants or storage paths: ' . $state );
 		if ( in_array( $state, array( 'unverified', 'unavailable' ), true ) ) {
-			$assert( str_contains( $html, 'Reconnect Discord' ) && ! str_contains( $html, 'Current membership' ) && ! str_contains( $html, 'Current license' ), 'Unverified/failed state has reconnect and no VIP claim.' );
+			$assert( str_contains( $html, 'Reconnect Discord' ) && ! str_contains( $html, 'VIP access active' ) && ! str_contains( $html, 'Your license<' ), 'Unverified/failed state has reconnect and no VIP claim.' );
 		}
 		$assert( ! str_contains( $html, 'My Downloads' ) && ! str_contains( $html, 'Recent downloads' ) && ! str_contains( $html, 'Manage Configs' ), 'Member dashboard has no download listings or unapproved Owner tools.' );
 		if ( 'monthly' === $state ) { $assert( 2 === substr_count( $html, 'class="tc-member-state"' ), 'Multiple verified roles render without duplicating the current membership badge.' ); }
@@ -79,7 +80,7 @@ try {
 	$assert( str_contains( $html, 'data-state="syncing"' ) && str_contains( $html, 'Membership update pending' ) && str_contains( $html, 'Discord account connected; roles are updating' ), 'A known prior VIP member sees a membership update rather than lost Discord verification.' );
 	$assert( ! str_contains( $html, 'Reconnect Discord' ) && ! str_contains( $html, 'Complete verification in the TimonConfigs Discord server' ), 'A connected transitioning member is not sent through OAuth or verification again.' );
 	$assert( str_contains( $html, 'Refresh Roles' ) && str_contains( $html, 'contact support</a>' ), 'Transition offers refresh and support without exposing privileged actions.' );
-	$assert( ! str_contains( $html, 'data-state="free"' ) && ! str_contains( $html, 'data-state="monthly"' ) && ! str_contains( $html, 'Current membership' ) && ! str_contains( $html, 'Current license' ), 'Transition never invents a Free or paid membership claim.' );
+	$assert( ! str_contains( $html, 'data-state="free"' ) && ! str_contains( $html, 'data-state="monthly"' ) && ! str_contains( $html, 'VIP access active' ) && ! str_contains( $html, 'Your license<' ), 'Transition never invents a Free or paid membership claim.' );
 	foreach ( array( 'free', 'monthly', 'lifetime' ) as $tier ) {
 		$config_id = wp_insert_post( array( 'post_type' => 'tc_config', 'post_status' => 'publish', 'post_title' => 'Disposable role transition access ' . $tier, 'meta_input' => array( 'tc_tier' => $tier, 'tc_release_status' => 'available' ) ) ); $config_ids[] = $config_id;
 		$assert( false === TC_Discord::can_access( $config_id ), 'Pending role transition cannot grant ' . $tier . ' protected-file access.' );
@@ -104,7 +105,7 @@ try {
 	$assert( ! str_contains( $html, 'Reconnect Discord' ) && ! str_contains( $html, 'Complete verification in the TimonConfigs Discord server' ), 'Verified Owner is not sent through an unrelated verification or reconnect flow.' );
 	$assert( str_contains( $html, '<a class="tc-button" href="' . esc_url( TC_Owner_Editor::url() ) . '">Manage Configs</a>' ), 'Approved Owner has a prominent primary management action.' );
 	$assert( 1 === substr_count( $html, 'class="tc-member-state"' ) && 4 === substr_count( $html, 'class="tc-member-quick__card"' ), 'Owner role is not duplicated and management is available among shortcuts.' );
-	$assert( ! str_contains( $html, 'Current membership' ) && ! str_contains( $html, 'Current license' ), 'Owner without membership receives no paid-plan claim.' );
+	$assert( ! str_contains( $html, 'VIP access active' ) && ! str_contains( $html, 'Your license<' ), 'Owner without membership receives no paid-plan claim.' );
 	foreach ( array( 'free', 'monthly' ) as $tier ) {
 		$config_id = wp_insert_post( array( 'post_type' => 'tc_config', 'post_status' => 'publish', 'post_title' => 'Disposable Owner UI access ' . $tier, 'meta_input' => array( 'tc_tier' => $tier, 'tc_release_status' => 'available' ) ) ); $config_ids[] = $config_id;
 		$assert( false === TC_Discord::can_access( $config_id ), 'Owner UI change does not grant ' . $tier . ' file access.' );
@@ -112,7 +113,7 @@ try {
 	$fixtures['owner-tools'] = $html;
 	$roles = array( $settings['owner_role'], $settings['monthly_role'] ); $seed(); $html = TC_Member_Area::render();
 	$assert( 'monthly' === TC_Discord::status()['state'] && str_contains( $html, 'data-state="monthly"' ) && str_contains( $html, 'data-state="owner"' ), 'Owner with real paid membership keeps both independent badges.' );
-	$assert( str_contains( $html, 'Manage Configs' ) && str_contains( $html, 'Current membership' ), 'Approved paid Owner sees management and their genuine membership.' );
+	$assert( str_contains( $html, 'Manage Configs' ) && str_contains( $html, 'VIP access active' ), 'Approved paid Owner sees management and their genuine membership.' );
 	$fixtures['owner-monthly'] = $html;
 	$settings['owner_ids'] = ''; update_option( 'timonconfigs_discord', $settings, false ); $roles = array( $settings['owner_role'] ); $seed(); $html = TC_Member_Area::render();
 	$assert( ! str_contains( $html, 'Owner tools enabled' ) && ! str_contains( $html, 'Manage Configs' ), 'Owner badge without approval cannot receive management UI.' );

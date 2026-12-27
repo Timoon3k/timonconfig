@@ -43,7 +43,7 @@ const directory = path.resolve(__dirname, '../artifacts');
         assert.equal(await page.locator('.tc-member-login__brand img').evaluate(img => img.complete && img.naturalWidth > 0), true, 'The actual brand image loads');
         assert.equal(await page.locator('.tc-header-account').innerText(), 'Member login');
         assert.equal(new URL(await page.getByRole('link', { name: '← Back to homepage', exact: true }).getAttribute('href')).pathname, '/');
-        const browse = page.getByRole('link', { name: 'Browse Memberships', exact: true }).first();
+        const browse = page.getByRole('link', { name: 'See VIP Lifetime', exact: true }).first();
         assert.equal(new URL(await browse.getAttribute('href'), baseURL).pathname, '/pricing/');
         assert.equal(await page.getByRole('link', { name: 'Logout', exact: true }).count(), 0, 'Guests never receive member logout actions');
         assert.equal(await page.locator('.tc-member-details').count(), 0, 'Guests never receive profile identifiers');
@@ -84,7 +84,7 @@ const directory = path.resolve(__dirname, '../artifacts');
             const destinations = await owner.locator('.tc-member-quick__card').evaluateAll(links => links.map(link => new URL(link.href).pathname + new URL(link.href).hash));
             assert.deepEqual(destinations, ['/configs/', '/account/#tc-member-profile', '/contact/']);
           }
-          assert.equal(await owner.locator('.tc-member-plan').count(), 3);
+          assert.equal(await owner.locator('.tc-member-plan').count(), 1);
           assert.equal(await owner.getByRole('link', { name: 'Logout', exact: true }).count(), 1);
           assert.equal(await owner.locator('.tc-member-state').innerText(), 'Verification required', 'The disposable admin is not granted a simulated VIP membership');
           assert.doesNotMatch(await owner.locator('[data-member-area]').innerText(), /999999999/);

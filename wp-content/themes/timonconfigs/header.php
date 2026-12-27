@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 <header class="tc-header" data-header>
 	<div class="tc-shell tc-header__inner">
 		<a class="tc-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr__( 'TimonConfigs home', 'timonconfigs' ); ?>">
-			<?php get_template_part( 'template-parts/brand' ); ?>
+			<?php get_template_part( 'template-parts/brand', null, array( 'hat' => true ) ); ?>
 		</a>
 		<button class="tc-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" data-menu-toggle>
 			<span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation', 'timonconfigs' ); ?></span>

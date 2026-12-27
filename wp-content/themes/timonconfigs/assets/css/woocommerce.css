@@ -13,7 +13,7 @@
 .woocommerce button.button:hover,.woocommerce a.button:hover,.woocommerce #payment #place_order:hover{background:#9a85f6;color:#fff}
 .woocommerce table.shop_table{border-collapse:separate;border-spacing:0;width:100%;overflow:auto}
 .woocommerce table.shop_table td,.woocommerce table.shop_table th{padding:.85rem;border-bottom:1px solid rgba(255,255,255,.12)}
-.woocommerce .woocommerce-info,.woocommerce .woocommerce-message,.woocommerce .woocommerce-error{background:#18263b;color:#f4f7fd;border-top-color:#9175fa;border-radius:8px;padding:1rem 1.5rem}
+.woocommerce .woocommerce-info,.woocommerce .woocommerce-message,.woocommerce .woocommerce-error{background:#18263b;color:#f4f7fd;border-top-color:#9175fa;border-radius:8px;padding:1rem 1.5rem 1rem 3.5em}
 .woocommerce .woocommerce-MyAccount-navigation ul{list-style:none;margin:0;padding:0}
 .woocommerce .woocommerce-MyAccount-navigation li a{display:block;padding:.6rem .7rem;color:inherit}
 .woocommerce .woocommerce-checkout-review-order-table,.woocommerce .wc_payment_methods{overflow-wrap:anywhere}

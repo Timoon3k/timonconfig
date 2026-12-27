@@ -7,7 +7,7 @@ declare(strict_types=1);
 define( 'ABSPATH', __DIR__ . '/' );
 
 final class FakeTCCart {
-    public array $items = array( array( 'product_id' => 427 ) );
+    public array $items = array( array( 'product_id' => 430 ) );
     public function get_cart(): array { return $this->items; }
     public function needs_shipping(): bool { return false; }
 }
@@ -64,6 +64,9 @@ verify( true === $visible['billing']['billing_first_name']['required'] && true =
 verify( ! isset( $visible['billing']['billing_phone'] ) && ! isset( $visible['billing']['billing_company'] ), 'Removes unnecessary optional contact details only' );
 verify( ! $visible['shipping'] && ! $visible['account'], 'No checkout shipping or independent Woo account creation' );
 verify( ! isset( $visible['order']['order_comments'] ), 'No unused order notes' );
+$GLOBALS['tc_wc']->cart->items = array( array( 'product_id' => 427 ) );
+verify( TC_Woo_Checkout_Presentation::minimal_fields( $base ) === $base, 'The retired subscription product no longer gets the VIP checkout' );
+$GLOBALS['tc_wc']->cart->items = array( array( 'product_id' => 430 ) );
 verify( in_array( 'address-field', $visible['billing']['billing_country']['class'], true ) && in_array( 'update_totals_on_change', $visible['billing']['billing_country']['class'], true ), 'Country refresh and address classes survive checkout styling' );
 $custom = $base;
 $custom['billing']['billing_tax_id'] = array( 'required' => true );

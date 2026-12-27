@@ -10,7 +10,7 @@
     ['crosshair', 'Setup with Confidence', 'Device, input, and version details in every listing.'],
     ['refresh', 'Regular Updates', 'Updates covered by your membership or license.'],
     ['users', 'Community & Support', 'Connect with the TimonConfigs Discord community.'],
-    ['shield', 'Clear Access Terms', 'Free, Monthly, and Lifetime options with clear terms.'],
+    ['shield', 'Clear Access Terms', 'One Lifetime package with clear terms.'],
   ];
   wp.blocks.registerBlockType('timonconfigs/section', {
     title: 'TimonConfigs section', icon: 'games', category: 'design',

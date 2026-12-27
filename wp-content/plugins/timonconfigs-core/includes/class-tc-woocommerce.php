@@ -1,8 +1,12 @@
 <?php
 /**
- * WooCommerce + ArraySubs are the ONLY payment source of truth. This class never creates or
+ * WooCommerce is the ONLY payment source of truth. This class never creates or
  * captures charges; it reconciles independently verified paid WooCommerce data
  * with its assigned Discord roles and separately verified, finite Owner grants.
+ *
+ * VIP Lifetime (one payment) is the only membership sold since Core 1.4.0. The
+ * "monthly" code paths below only honour periods members already paid for under
+ * the retired subscription; nothing here can start a new one. ArraySubs is optional.
  *
  * @package TimonConfigs_Core
  */
@@ -45,6 +49,11 @@ final class TC_Woo_Bridge {
         add_action( 'timonconfigs_discord_member_verified', array( __CLASS__, 'observe_member' ), 10, 2 );
         add_action( 'woocommerce_checkout_process', array( __CLASS__, 'validate_checkout' ) );
         add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'validate_store_api_checkout' ) );
+        // The retired subscription product cannot be bought, browsed or indexed any more.
+        add_filter( 'woocommerce_is_purchasable', array( __CLASS__, 'retired_not_purchasable' ), 100, 2 );
+        add_filter( 'woocommerce_product_is_visible', array( __CLASS__, 'retired_not_visible' ), 100, 2 );
+        add_action( 'woocommerce_product_query', array( __CLASS__, 'exclude_retired_product' ) );
+        add_action( 'template_redirect', array( __CLASS__, 'redirect_retired_product' ), 1 );
         add_action( 'admin_menu', static function (): void {
             add_options_page( 'TimonConfigs Woo + Discord', 'TimonConfigs Woo + Discord', 'manage_options', 'tc-woo', array( __CLASS__, 'admin' ) );
         } );
@@ -66,9 +75,10 @@ final class TC_Woo_Bridge {
         $old = self::config();
         if ( ! current_user_can( 'manage_options' ) || ! is_array( $input ) ) { return $old; }
         $out = array( 'enabled' => empty( $input['enabled'] ) ? 0 : 1, 'public_login' => empty( $input['public_login'] ) ? 0 : 1 );
-        foreach ( array( 'monthly_product', 'lifetime_product' ) as $key ) {
-            $out[ $key ] = absint( $input[ $key ] ?? 0 );
-        }
+        // The retired product ID is no longer a setting. Keep the stored value so that
+        // periods already paid for are still recognised until they end.
+        $out['monthly_product'] = absint( $old['monthly_product'] );
+        $out['lifetime_product'] = absint( $input['lifetime_product'] ?? 0 );
         if ( $out['monthly_product'] && $out['monthly_product'] === $out['lifetime_product'] ) { $out['enabled'] = 0; }
         return $out;
     }
@@ -103,49 +113,27 @@ final class TC_Woo_Bridge {
         $key = 'monthly' === $plan ? 'monthly_product' : 'lifetime_product';
         return absint( self::config()[ $key ] );
     }
-    /** ArraySubs 2.0.9 storefront helpers: monthly is Subscription [AS], lifetime is ordinary WooCommerce. */
+    /** VIP Lifetime is one ordinary, one-time WooCommerce product. No subscription plugin is required. */
     private static function product_issues(): array {
         $issues = array();
         if ( ! self::woo_loaded() ) { $issues[] = 'WooCommerce functions unavailable'; return $issues; }
-        if ( ! self::subscriptions_loaded() ) {
-            $issues[] = 'ArraySubs 2.0.9 helper API not loaded — check activation, dependencies, and plugin version; unsupported Developer classes are not required';
-            return $issues;
-        }
         if ( get_woocommerce_currency() !== 'EUR' ) { $issues[] = 'Store currency must be EUR'; }
-        $monthly_id = self::product( 'monthly' ); $lifetime_id = self::product( 'lifetime' );
-        if ( ! $monthly_id || ! $lifetime_id || $monthly_id === $lifetime_id ) { $issues[] = 'Set two different product IDs'; return $issues; }
-        $monthly = wc_get_product( $monthly_id ); $lifetime = wc_get_product( $lifetime_id );
-        if ( ! $monthly || ! $lifetime ) { $issues[] = 'Missing WooCommerce product'; return $issues; }
-        if ( ! $monthly->is_type( 'simple' ) || ! $lifetime->is_type( 'simple' ) ) { $issues[] = 'Both VIP products must be Simple products'; }
-        if ( 'publish' !== $monthly->get_status() || 'publish' !== $lifetime->get_status() ) { $issues[] = 'Both VIP products must be published'; }
-        if ( ! $monthly->is_virtual() || ! $lifetime->is_virtual() ) { $issues[] = 'Both VIP products must be Virtual'; }
-        if ( ! self::money( $monthly->get_price(), '29.99' ) || ! self::money( $lifetime->get_price(), '80.00' ) ) { $issues[] = 'Product prices must be €29.99 and €80.00'; }
-        try {
-            // Use real helpers shipped in the public ArraySubs 2.0.9 release.
-            if ( ! arraysubs_is_subscription_product( $monthly_id ) ) {
-                $issues[] = 'VIP Monthly must have Subscription [AS] enabled';
-            } else {
-                $terms = arraysubs_get_product_subscription_data( $monthly_id );
-                if ( ! is_array( $terms ) ) {
-                    $issues[] = 'ArraySubs could not read VIP Monthly terms';
-                } else {
-                    if ( 'month' !== ( $terms['period'] ?? '' ) || 1 !== (int) ( $terms['interval'] ?? 0 )
-                         || 0 !== (int) ( $terms['length'] ?? -1 ) ) {
-                        $issues[] = 'VIP Monthly must renew every 1 month without an automatic end';
-                    }
-                    if ( 0 !== (int) ( $terms['trial_length'] ?? -1 ) || ! self::money( $terms['signup_fee'] ?? null, '0.00' ) ) {
-                        $issues[] = 'VIP Monthly must have no trial and no signup fee';
-                    }
-                    if ( ! self::money( $terms['price'] ?? null, '29.99' ) ) {
-                        $issues[] = 'ArraySubs VIP Monthly price differs from WooCommerce';
-                    }
-                }
+        $lifetime_id = self::product( 'lifetime' );
+        if ( ! $lifetime_id ) { $issues[] = 'Set the VIP Lifetime product ID'; return $issues; }
+        // Orders for the retired product must never be read as Lifetime purchases.
+        if ( $lifetime_id === self::product( 'monthly' ) ) { $issues[] = 'This ID belongs to the retired subscription product. Use the separate VIP Lifetime product'; return $issues; }
+        $lifetime = wc_get_product( $lifetime_id );
+        if ( ! $lifetime ) { $issues[] = 'Missing WooCommerce product'; return $issues; }
+        if ( ! $lifetime->is_type( 'simple' ) ) { $issues[] = 'VIP Lifetime must be a Simple product'; }
+        if ( 'publish' !== $lifetime->get_status() ) { $issues[] = 'VIP Lifetime must be published'; }
+        if ( ! $lifetime->is_virtual() ) { $issues[] = 'VIP Lifetime must be Virtual'; }
+        if ( ! self::money( $lifetime->get_price(), '80.00' ) ) { $issues[] = 'The VIP Lifetime price must be €80.00'; }
+        if ( function_exists( 'arraysubs_is_subscription_product' ) ) {
+            try {
+                if ( arraysubs_is_subscription_product( $lifetime_id ) ) { $issues[] = 'VIP Lifetime must be an ordinary product without Subscription [AS]'; }
+            } catch ( \Throwable $e ) {
+                $issues[] = 'Could not confirm that VIP Lifetime is a one-time product';
             }
-            if ( arraysubs_is_subscription_product( $lifetime_id ) ) {
-                $issues[] = 'VIP Lifetime must be an ordinary product without Subscription [AS]';
-            }
-        } catch ( \Throwable $e ) {
-            $issues[] = 'ArraySubs 2.0.9 helper API read failed (check plugin compatibility)';
         }
         return $issues;
     }
@@ -156,8 +144,11 @@ final class TC_Woo_Bridge {
     private static function roles_configured(): bool {
         $s = self::discord_config();
         return '' !== self::bot_token() && self::snowflake( $s['guild_id'] ?? null )
-            && self::snowflake( $s['monthly_role'] ?? null ) && self::snowflake( $s['lifetime_role'] ?? null )
-            && $s['monthly_role'] !== $s['lifetime_role'];
+            && self::snowflake( $s['lifetime_role'] ?? null ) && ( $s['monthly_role'] ?? '' ) !== $s['lifetime_role'];
+    }
+    /** Assigned VIP roles. The retired role is present only while the earlier setting is still stored. */
+    private static function vip_roles( array $settings ): array {
+        return array_filter( array( 'monthly' => $settings['monthly_role'] ?? '', 'lifetime' => $settings['lifetime_role'] ?? '' ), array( __CLASS__, 'snowflake' ) );
     }
     public static function checkout_ready(): bool {
         return ! empty( self::config()['enabled'] ) && self::valid_products() && self::roles_configured()
@@ -166,13 +157,13 @@ final class TC_Woo_Bridge {
     public static function display_price( string $plan ): string {
         if ( 'free' === $plan ) { return '€0'; }
         // Display amounts do not set prices. WooCommerce product data sets the charge.
-        return 'monthly' === $plan ? '€29.99' : ( 'lifetime' === $plan ? '€80' : '' );
+        return 'lifetime' === $plan ? '€80' : '';
     }
     public static function checkout_url( string $plan ): string {
-        return in_array( $plan, array( 'monthly', 'lifetime' ), true ) ? home_url( '/checkout/' . $plan . '/' ) : '';
+        return 'lifetime' === $plan ? home_url( '/checkout/lifetime/' ) : '';
     }
     public static function checkout( string $plan ): void {
-        if ( ! in_array( $plan, array( 'monthly', 'lifetime' ), true ) ) { wp_die( 'Unknown membership.', '', array( 'response' => 404 ) ); }
+        if ( 'lifetime' !== $plan ) { wp_die( 'Unknown membership.', '', array( 'response' => 404 ) ); }
         nocache_headers();
         if ( ! self::checkout_ready() ) {
             wp_die( 'Checkout setup is not complete. Please contact support.', 'Checkout unavailable', array( 'response' => 503 ) );
@@ -188,18 +179,17 @@ final class TC_Woo_Bridge {
             wp_die( 'Discord VIP delivery is temporarily unavailable. No payment was started. Please try again later.', '', array( 'response' => 503 ) );
         }
         $desired = self::paid_access( $uid );
-        if ( ! empty( $desired['unknown'] ) ) { wp_die( 'Subscription status is temporarily unavailable. No checkout was started.', '', array( 'response' => 503 ) ); }
-        if ( ( 'monthly' === $plan && ( $desired['monthly'] || $desired['lifetime'] ) ) || ( 'lifetime' === $plan && $desired['lifetime'] ) ) {
+        if ( ! empty( $desired['unknown'] ) ) { wp_die( 'Membership status is temporarily unavailable. No checkout was started.', '', array( 'response' => 503 ) ); }
+        if ( $desired['lifetime'] ) {
             wp_safe_redirect( home_url( '/account/' ), 302 ); exit;
         }
         if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
             wp_die( 'Shopping cart is unavailable. Contact support.', '', array( 'response' => 503 ) );
         }
-        // Lifetime does not silently cancel an already-running PayPal recurring agreement.
-        if ( 'lifetime' === $plan && $desired['monthly'] && function_exists( 'wc_add_notice' ) ) {
-            wc_add_notice( 'VIP Lifetime does not automatically cancel your existing Monthly subscription. Cancel Monthly in My Account to avoid further renewals.', 'notice' );
+        // Lifetime does not silently cancel a recurring agreement that is still running.
+        if ( $desired['monthly'] && self::subscriptions_loaded() && function_exists( 'wc_add_notice' ) ) {
+            wc_add_notice( 'VIP Lifetime does not automatically cancel your earlier subscription. Cancel it in My Account to avoid further renewals.', 'notice' );
         }
-        // PayPal Subscriptions cannot be mixed with other products.
         WC()->cart->empty_cart();
         if ( ! WC()->cart->add_to_cart( self::product( $plan ) ) ) {
             wp_die( 'Could not add the selected membership to checkout.', '', array( 'response' => 503 ) );
@@ -220,11 +210,9 @@ final class TC_Woo_Bridge {
             self::checkout_error( 'A linked Discord account is required to purchase a VIP membership.' );
         }
         $paid = self::paid_access( $uid );
-        if ( ! empty( $paid['unknown'] ) ) { self::checkout_error( 'Subscription service unavailable. Please try later.' ); }
-        if ( ( self::has_product( $order, self::product( 'monthly' ) ) && ( $paid['monthly'] || $paid['lifetime'] ) ) ||
-            ( self::has_product( $order, self::product( 'lifetime' ) ) && $paid['lifetime'] ) ) {
-            self::checkout_error( 'This VIP membership is already active. Manage your existing subscription in My Account.' );
-        }
+        if ( self::has_product( $order, self::product( 'monthly' ) ) ) { self::checkout_error( 'This membership is no longer available. Please choose VIP Lifetime.' ); }
+        if ( ! empty( $paid['unknown'] ) ) { self::checkout_error( 'Membership service unavailable. Please try later.' ); }
+        if ( $paid['lifetime'] ) { self::checkout_error( 'VIP Lifetime is already active on your account.' ); }
     }
     private static function checkout_error( string $message ): void {
         $klass = '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException';
@@ -243,14 +231,35 @@ final class TC_Woo_Bridge {
         }
         if ( $vip ) {
             $access = self::paid_access( get_current_user_id() );
-            if ( ! empty( $access['unknown'] ) ) { wc_add_notice( 'Subscription status unavailable. Please try again later.', 'error' ); return; }
             foreach ( WC()->cart->get_cart() as $item ) {
-                $pid = (int) ( $item['product_id'] ?? 0 );
-                if ( ( $pid === self::product( 'monthly' ) && ( $access['monthly'] || $access['lifetime'] ) ) || ( $pid === self::product( 'lifetime' ) && $access['lifetime'] ) ) {
-                    wc_add_notice( 'You already have this VIP membership. Manage your subscription in My Account.', 'error' );
-                    break;
+                if ( self::product( 'monthly' ) && (int) ( $item['product_id'] ?? 0 ) === self::product( 'monthly' ) ) {
+                    wc_add_notice( 'This membership is no longer available. Please choose VIP Lifetime.', 'error' ); return;
                 }
             }
+            if ( ! empty( $access['unknown'] ) ) { wc_add_notice( 'Membership status unavailable. Please try again later.', 'error' ); return; }
+            if ( $access['lifetime'] ) { wc_add_notice( 'You already have VIP Lifetime. You do not need to buy it again.', 'error' ); }
+        }
+    }
+    /** Storefront requests only: renewal jobs already agreed to and wp-admin still see the real product. */
+    private static function storefront_request(): bool {
+        return ! wp_doing_cron() && ! did_action( 'action_scheduler_before_process_queue' ) && ( ! is_admin() || wp_doing_ajax() );
+    }
+    public static function retired_not_purchasable( $purchasable, $product ) {
+        $retired = TC_Lifetime_Release::retired_product_id();
+        return $retired && is_object( $product ) && $retired === (int) $product->get_id() && self::storefront_request() ? false : $purchasable;
+    }
+    public static function retired_not_visible( $visible, $product_id ) {
+        $retired = TC_Lifetime_Release::retired_product_id();
+        return $retired && $retired === (int) $product_id ? false : $visible;
+    }
+    public static function exclude_retired_product( $query ): void {
+        $retired = TC_Lifetime_Release::retired_product_id();
+        if ( $retired && is_object( $query ) && method_exists( $query, 'set' ) ) { $query->set( 'post__not_in', array_merge( (array) $query->get( 'post__not_in' ), array( $retired ) ) ); }
+    }
+    public static function redirect_retired_product(): void {
+        $retired = TC_Lifetime_Release::retired_product_id();
+        if ( $retired && is_singular( 'product' ) && $retired === (int) get_queried_object_id() ) {
+            wp_safe_redirect( home_url( '/vip-lifetime/' ), 301 ); exit;
         }
     }
     private static function has_product( $order, int $product_id ): bool {
@@ -391,10 +400,29 @@ final class TC_Woo_Bridge {
         return is_array( $data ) ? absint( $data[ $plan ] ?? 0 ) : 0;
     }
 
-    /** Read-only ArraySubs 2.0.9 subscription status plus independently paid initial WC order. */
+    /** Without a subscription plugin nothing renews: honour one month from the last paid order. */
+    private static function last_paid_month( int $uid ): array {
+        $value = array( 'active' => false, 'until' => 0, 'unknown' => false );
+        $orders = wc_get_orders( array( 'customer_id' => $uid, 'limit' => 20, 'orderby' => 'date', 'order' => 'DESC', 'status' => array( 'processing', 'completed' ), 'return' => 'objects' ) );
+        foreach ( is_array( $orders ) ? $orders : array() as $order ) {
+            if ( ! $order->is_paid() || ! $order->get_date_paid() || ! self::has_product( $order, self::product( 'monthly' ) ) ) { continue; }
+            $paid_at = $order->get_date_paid()->getTimestamp();
+            if ( $paid_at <= self::revocation_cutoff( $uid, 'monthly' ) || (float) $order->get_total() <= 0.0 ||
+                 (float) $order->get_total_refunded() + 0.0001 >= (float) $order->get_total() ) { continue; }
+            $value['until'] = max( $value['until'], (int) strtotime( '+1 month', $paid_at ) );
+        }
+        $value['active'] = $value['until'] > time();
+        if ( ! $value['active'] ) { $value['until'] = 0; }
+        return $value;
+    }
+    /** Read-only status of a period already paid for under the retired subscription. */
     private static function monthly_status( int $uid ): array {
         $value = array( 'active' => false, 'until' => 0, 'unknown' => false );
-        if ( ! self::subscriptions_loaded() ) { $value['unknown'] = true; return $value; }
+        if ( ! self::product( 'monthly' ) ) { return $value; }
+        if ( ! self::subscriptions_loaded() ) {
+            try { return self::last_paid_month( $uid ); }
+            catch ( \Throwable $e ) { $value['unknown'] = true; return $value; }
+        }
         try {
             $ids = arraysubs_get_customer_subscriptions( $uid, array( 'arraysubs-active' ) );
             if ( ! is_array( $ids ) ) { $value['unknown'] = true; return $value; }
@@ -457,7 +485,7 @@ final class TC_Woo_Bridge {
         $access = array( 'monthly' => false, 'lifetime' => false, 'monthly_until' => 0, 'unknown' => false );
         if ( ! $uid || ! self::woo_loaded() || ! self::linked_discord( $uid ) ) { return $access; }
         $life = self::product( 'lifetime' );
-        if ( $life ) {
+        if ( $life && $life !== self::product( 'monthly' ) ) {
             // HPOS safe: Woo order CRUD, never query wp_posts / postmeta directly.
             $page = 1;
             do {
@@ -559,10 +587,9 @@ final class TC_Woo_Bridge {
             $bits = (string) ( $map[ $bot_role ]['permissions'] ?? '0' );
             $manage = $manage || self::has_permission( $bits, 28 ) || self::has_permission( $bits, 3 );
         }
-        foreach ( array( 'monthly_role', 'lifetime_role' ) as $key ) {
-            $role = $map[ $settings[ $key ] ] ?? null;
-            if ( ! $role || ! empty( $role['managed'] ) || (int) $role['position'] >= $high ) { return false; }
-        }
+        // Only the role that is about to be sold has to be deliverable.
+        $role = $map[ $settings['lifetime_role'] ] ?? null;
+        if ( ! $role || ! empty( $role['managed'] ) || (int) $role['position'] >= $high ) { return false; }
         return $manage;
     }
     /** A newer, strictly parsed Discord join can explain a role lost while outside the server. */
@@ -637,6 +664,7 @@ final class TC_Woo_Bridge {
 
     /** Stop recurring charges where ArraySubs can safely retire the subscription. Preserve orders and payments. */
     private static function stop_moderated_monthly( int $uid ): void {
+        if ( ! self::subscriptions_loaded() ) { return; } // Nothing can renew without the subscription plugin.
         if ( ! function_exists( 'arraysubs_cancel_subscription_immediately' ) ) {
             update_user_meta( $uid, '_tc_woo_sync_error', 'moderation_cancel_api_unavailable' ); return;
         }
@@ -691,7 +719,7 @@ final class TC_Woo_Bridge {
         return self::discord_api( $method, $path );
     }
     public static function sync_user( int $uid ): void {
-        if ( $uid < 1 || ! self::roles_configured() || ! self::woo_loaded() || ! self::subscriptions_loaded() ) { return; }
+        if ( $uid < 1 || ! self::roles_configured() || ! self::woo_loaded() ) { return; }
         $key = '_tc_woo_sync_lock_' . $uid;
         $lease = ( time() + 300 ) . ':' . bin2hex( random_bytes( 16 ) );
         if ( ! add_option( $key, $lease, '', false ) ) {
@@ -705,10 +733,10 @@ final class TC_Woo_Bridge {
         finally { self::release_sync( $uid, $lease ); }
     }
     private static function sync_member( int $uid, string $lease ): void {
-        if ( $uid < 1 || ! self::roles_configured() || ! self::woo_loaded() || ! self::subscriptions_loaded() ) { return; }
+        if ( $uid < 1 || ! self::roles_configured() || ! self::woo_loaded() ) { return; }
         $id = self::linked_discord( $uid ); if ( ! $id ) { return; }
         $settings = self::discord_config(); $guild = $settings['guild_id'];
-        $roles = array( 'monthly' => $settings['monthly_role'], 'lifetime' => $settings['lifetime_role'] );
+        $roles = self::vip_roles( $settings );
         $free_role = (string) ( $settings['free_role'] ?? '' );
         $path = '/guilds/' . rawurlencode( $guild ) . '/members/' . rawurlencode( $id );
         $member = self::discord_api( 'GET', $path );
@@ -724,7 +752,7 @@ final class TC_Woo_Bridge {
         if ( ! self::owns_sync( $uid, $lease ) ) { return; }
         if ( ! empty( $wanted['unknown'] ) ) { update_user_meta( $uid, '_tc_woo_sync_error', 'arraysubs_read_failed' ); return; }
         if ( ! $wanted['manual_managed'] && get_user_meta( $uid, '_tc_woo_manual_owned', true ) ) {
-            unset( $owned[ $roles['monthly'] ] );
+            if ( isset( $roles['monthly'] ) ) { unset( $owned[ $roles['monthly'] ] ); }
             delete_user_meta( $uid, '_tc_woo_manual_owned' );
             update_user_meta( $uid, self::OWNED, $owned );
         }
@@ -866,9 +894,8 @@ final class TC_Woo_Bridge {
         }
         // Free Member is a fallback, never simultaneous with an owned VIP role.
         // Do not remove Free until the VIP grant has actually been confirmed.
-        if ( self::snowflake( $free_role ) && $free_role !== $settings['monthly_role'] &&
-             $free_role !== $settings['lifetime_role'] ) {
-            $has_verified_vip = ( isset( $present[ $settings['monthly_role'] ] ) && ! empty( $wanted['monthly'] ) ) ||
+        if ( self::snowflake( $free_role ) && ! in_array( $free_role, $roles, true ) ) {
+            $has_verified_vip = ( isset( $roles['monthly'], $present[ $roles['monthly'] ] ) && ! empty( $wanted['monthly'] ) ) ||
                                 ( isset( $present[ $settings['lifetime_role'] ] ) && ( ! empty( $wanted['lifetime'] ) || $wanted['manual_managed'] ) );
             if ( $has_verified_vip && isset( $present[ $free_role ] ) ) {
                 $response = self::role_change( $uid, $lease, 'DELETE', $path . '/roles/' . rawurlencode( $free_role ) );
@@ -898,7 +925,7 @@ final class TC_Woo_Bridge {
         }
     }
     public static function reconcile(): void {
-        if ( ! self::woo_loaded() || ! self::subscriptions_loaded() ) { return; }
+        if ( ! self::woo_loaded() ) { return; }
         $offset = absint( get_option( 'tc_woo_reconcile_offset', 0 ) );
         $users = get_users( array( 'fields' => 'ID', 'meta_key' => self::TRACKED, 'meta_value' => '1', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 100, 'offset' => $offset ) );
         foreach ( $users as $uid ) { self::sync_user( (int) $uid ); }
@@ -906,18 +933,18 @@ final class TC_Woo_Bridge {
     }
     /** Private, Discord-authenticated billing status without the WooCommerce account dashboard. */
     public static function account( int $uid ): string {
-        if ( ! self::woo_loaded() || ! self::subscriptions_loaded() ) { return '<section class="tc-member-management"><p>Membership information is temporarily unavailable.</p></section>'; }
+        if ( ! self::woo_loaded() ) { return '<section class="tc-member-management"><p>Membership information is temporarily unavailable.</p></section>'; }
         try {
             $access = self::paid_access( $uid );
         } catch ( \Throwable $e ) {
             $access = array( 'monthly' => false, 'lifetime' => false, 'monthly_until' => 0, 'unknown' => true );
         }
         $title = ! empty( $access['unknown'] ) ? 'Membership verification pending' :
-            ( $access['lifetime'] ? 'VIP Lifetime' : ( $access['monthly'] ? 'VIP Monthly' : 'Free Member' ) );
+            ( $access['lifetime'] ? 'VIP Lifetime' : ( $access['monthly'] ? 'VIP access' : 'Free Member' ) );
         $status = ! empty( $access['unknown'] )
-            ? 'Subscription information is temporarily unavailable. Your subscription may still renew. Please contact support.'
+            ? 'Membership information is temporarily unavailable. Please contact support.'
             : ( $access['monthly'] && ! $access['lifetime']
-                ? 'VIP Monthly is paid through ' . wp_date( 'j M Y', $access['monthly_until'] )
+                ? 'Your current VIP access is paid through ' . wp_date( 'j M Y', $access['monthly_until'] ) . '.'
                 : ( $access['lifetime'] ? 'Your Lifetime access is active.' : 'No current paid membership.' ) );
         $message = '';
         if ( isset( $_GET['tc_cancel'] ) ) {
@@ -933,15 +960,17 @@ final class TC_Woo_Bridge {
         }
         $manual = self::manual_monthly( $uid );
         if ( empty( $access['unknown'] ) && ! $access['monthly'] && ! $access['lifetime'] && ! empty( $manual['active'] ) ) {
-            $title = 'VIP Monthly — Owner-granted access';
+            $title = 'VIP access';
+            $status = 'Your VIP access was granted by the TimonConfigs team.';
         }
         $html = '<section class="tc-member-management"><h2>My membership</h2><p><strong>' . esc_html( $title ) . '</strong></p><p>' . esc_html( $status ) . '</p>';
         if ( ! empty( $manual['active'] ) ) {
-            $html .= '<p>Owner-granted Monthly access until ' . esc_html( wp_date( 'j M Y', (int) $manual['until'] ) ) . '. This period is separate from paid subscriptions.</p>';
+            $html .= '<p>Granted access until ' . esc_html( wp_date( 'j M Y', (int) $manual['until'] ) ) . '.</p>';
         }
         if ( $message ) { $html .= '<p role="status">' . esc_html( $message ) . '</p>'; }
-        // Lifetime does not cancel an existing Monthly agreement. Keep its controls available.
-        try {
+        // Subscriptions are no longer sold. A member whose earlier agreement is still running
+        // must be able to stop its renewals; everyone else sees no recurring controls at all.
+        if ( self::product( 'monthly' ) && self::subscriptions_loaded() ) { try {
             $controls = '';
             $subs = arraysubs_get_customer_subscriptions( $uid, array( 'arraysubs-active', 'arraysubs-paused', 'arraysubs-on-hold' ) );
             if ( ! is_array( $subs ) ) { throw new \RuntimeException( 'Subscription list unavailable.' ); }
@@ -957,21 +986,30 @@ final class TC_Woo_Bridge {
                 $controls .= '<input type="hidden" name="action" value="tc_woo_cancel_monthly">';
                 $controls .= '<input type="hidden" name="tc_subscription_id" value="' . esc_attr( (string) $sid ) . '">';
                 $controls .= wp_nonce_field( 'tc_woo_cancel_monthly', '_wpnonce', true, false );
-                $controls .= '<button type="submit" class="tc-button tc-button--ghost" onclick="return confirm(&quot;Cancel future monthly renewals? Your paid access continues until its expiry date.&quot;)">Cancel monthly subscription</button></form>';
+                $controls .= '<button type="submit" class="tc-button tc-button--ghost" onclick="return confirm(&quot;Stop future renewals? Your paid access continues until its expiry date.&quot;)">Stop subscription renewal</button></form>';
             }
             $html .= $controls;
         } catch ( \Throwable $e ) {
-            $html .= '<p role="status">Subscription controls are temporarily unavailable. Your subscription may still renew. Please contact support.</p>';
-        }
-        $html .= '<p>Manage your VIP access here. Payments and renewal history remain securely stored by the payment provider and WooCommerce. If your role is missing, use Refresh Roles above or contact support.</p></section>';
+            if ( $access['monthly'] || ! empty( $access['unknown'] ) ) { $html .= '<p role="status">Subscription controls are temporarily unavailable. Please contact support.</p>'; }
+        } }
+        $html .= '<p>Payments are handled securely by Stripe, PayPal and WooCommerce. If your role is missing, use Refresh Roles above or contact support.</p></section>';
         return $html;
+    }
+    /** Counted from stored records, so the warning also works after the subscription plugin is switched off. */
+    private static function running_subscriptions(): int {
+        global $wpdb;
+        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->posts WHERE post_status IN ('arraysubs-active','arraysubs-paused','arraysubs-on-hold')" );
     }
     public static function admin(): void {
         if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Not authorized.' ); }
         $c = self::config();
-        echo '<div class="wrap"><h1>TimonConfigs — WooCommerce + Discord</h1><p>WooCommerce, Stripe Gateway and ArraySubs payment gateways handle charges and renewals. TimonConfigs handles Discord identity and roles ONLY. The old Stripe/PayPal checkout and webhooks are disabled in this plugin.</p>';
-        echo '<p><strong>WooCommerce:</strong> ' . esc_html( self::woo_loaded() ? 'installed' : 'missing' ) . ' | <strong>ArraySubs Free:</strong> ' . esc_html( self::subscriptions_loaded() ? 'installed' : 'missing' ) . ' | <strong>Discord bot:</strong> ' . esc_html( self::roles_configured() ? 'configured' : 'missing or invalid roles/token' ) . '</p>';
-        echo '<p><strong>Product validation:</strong> ' . esc_html( self::valid_products() ? 'OK — ArraySubs monthly 1 month €29.99 without trial + Lifetime €80, virtual products, EUR' : 'not ready'  ) . '</p>';
+        echo '<div class="wrap"><h1>TimonConfigs — WooCommerce + Discord</h1><p>TimonConfigs sells one membership: <strong>VIP Lifetime</strong>, paid once. WooCommerce, Stripe Gateway and PayPal handle the charge. TimonConfigs handles Discord identity and roles only.</p>';
+        echo '<p><strong>WooCommerce:</strong> ' . esc_html( self::woo_loaded() ? 'installed' : 'missing' ) . ' | <strong>Discord bot:</strong> ' . esc_html( self::roles_configured() ? 'configured' : 'missing or invalid roles/token' ) . '</p>';
+        echo '<p><strong>Product validation:</strong> ' . esc_html( self::valid_products() ? 'OK — VIP Lifetime €80, one payment, virtual product, EUR' : 'not ready' ) . '</p>';
+        $running = self::running_subscriptions();
+        if ( $running ) {
+            echo '<div class="notice notice-warning"><p><strong>Earlier subscriptions still running: ' . esc_html( (string) $running ) . '.</strong> They were sold before the Lifetime-only change and may still renew at the payment provider. Cancel them in the subscription plugin before you deactivate it. Members keep the access they already paid for.</p></div>';
+        }
         $issues = self::product_issues();
         if ( $issues ) {
             echo '<div class="notice notice-warning"><p><strong>Product validation details:</strong></p><ul>';
@@ -981,8 +1019,6 @@ final class TC_Woo_Bridge {
         if ( ! class_exists( 'TC_Discord' ) || ! TC_Discord::is_ready() ) {
             echo '<p><strong>Discord OAuth:</strong> not ready — check Discord membership settings.</p>';
         }
-        echo '<p><strong>ArraySubs version:</strong> ' . esc_html( defined( 'ARRAYSUBS_VERSION' ) ? ARRAYSUBS_VERSION : 'not defined' ) . ' | <strong>Boot:</strong> ' . esc_html( did_action( 'arraysubs_after_boot' ) ? 'complete' : 'not complete' ) . '</p>';
-        echo '<p><strong>ArraySubs API:</strong> ' . esc_html( self::subscriptions_loaded() ? 'Developer API available' : 'Developer API not loaded' ) . '</p>';
         echo '<p><strong>Checkout:</strong> ' . esc_html( self::checkout_ready() ? 'enabled' : 'not available yet' ) . '</p>';
         // Display read-only merchant guidance; never expose Stripe API or webhook secrets.
         $stripe_admin = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' );
@@ -998,19 +1034,13 @@ final class TC_Woo_Bridge {
         }
         echo '</div>';
         echo '<form action="options.php" method="post">'; settings_fields( 'tc_woo' );
-        foreach ( array( 'monthly_product' => 'WooCommerce VIP Monthly (Simple product + Subscription [AS]) product ID', 'lifetime_product' => 'WooCommerce VIP Lifetime (Simple Product) product ID' ) as $key => $label ) {
-            echo '<p><label>' . esc_html( $label ) . ' <input type="number" name="' . esc_attr( self::OPTION . '[' . $key . ']' ) . '" min="0" value="' . esc_attr( (string) $c[ $key ] ) . '"></label></p>';
-        }
+        echo '<p><label>WooCommerce VIP Lifetime (Simple product) product ID <input type="number" name="' . esc_attr( self::OPTION . '[lifetime_product]' ) . '" min="0" value="' . esc_attr( (string) $c['lifetime_product'] ) . '"></label></p>';
         echo '<p><label><input type="checkbox" name="' . esc_attr( self::OPTION ) . '[public_login]" value="1" ' . checked( ! empty( $c['public_login'] ), true, false ) . '> Allow public Discord OAuth login independently of old billing</label></p>';
         echo '<p><label><input type="checkbox" name="' . esc_attr( self::OPTION ) . '[enabled]" value="1" ' . checked( ! empty( $c['enabled'] ), true, false ) . '> Enable NEW WooCommerce VIP checkout (only after tests)</label></p>';
         submit_button( 'Save WooCommerce mapping' ); echo '</form>';
         echo '<p>Bot token: add <code>define(\'TIMONCONFIGS_WOO_DISCORD_BOT_TOKEN\', \'YOUR_TOKEN\');</code> privately to wp-config.php. Existing live token constant is temporarily supported. Never put secrets in GitHub.</p>';
-        echo '<p>Use the existing Discord membership settings for Guild, Monthly and Lifetime role IDs. Keep the bot role above VIP roles with Manage Roles permission. The role remover never deletes unowned/external roles.</p>';
-        echo '<p>Configure guest checkout OFF in WooCommerce. For recurring PayPal use PayPal (ArraySubs). For recurring Stripe use WooCommerce Stripe Gateway with the ArraySubs Config tab. Keep Action Scheduler / WP-Cron running.</p>';
-        if ( class_exists( 'TC_Manual_Monthly' ) ) {
-            $manual = TC_Manual_Monthly::diagnostics();
-            echo '<h2>Owner-granted Monthly — 30 days</h2><p>Verified Owner grants expire 30 days after their Discord audit event, including members without website accounts. Paid memberships retain their own validity.</p><p><strong>Manual role audit:</strong> ' . esc_html( wp_json_encode( $manual ) ) . '</p>';
-        }
+        echo '<p>Use the existing Discord membership settings for the Guild and VIP Lifetime role IDs. Keep the bot role above the VIP role with Manage Roles permission. The role remover never deletes unowned/external roles.</p>';
+        echo '<p>Configure guest checkout OFF in WooCommerce. Enable the official Stripe (cards, Apple Pay, Google Pay) and PayPal gateways for one-time payments. No subscription plugin is needed. Keep Action Scheduler / WP-Cron running.</p>';
         echo '<p><strong>Last Woo reconciliation:</strong> ' . esc_html( wp_next_scheduled( 'tc_woo_reconcile' ) ? wp_date( 'Y-m-d H:i:s T', wp_next_scheduled( 'tc_woo_reconcile' ) ) : 'not scheduled yet' ) . '</p></div>';
     }
 }

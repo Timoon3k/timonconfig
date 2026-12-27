@@ -4,6 +4,7 @@ on:
     paths:
       - 'wp-content/**/*.php'
       - 'wp-content/plugins/timonconfigs-core/data/*.json'
+      - 'wp-content/plugins/timonconfigs-core/data/language/**'
       - 'wp-content/plugins/timonconfigs-core/resources/legal/*.html'
       - 'wp-content/themes/timonconfigs/assets/css/checkout-premium.css'
       - 'wp-content/themes/timonconfigs/assets/css/woocommerce.css'
@@ -23,6 +24,8 @@ on:
       - 'tests/text-upload-integration.php'
       - 'tests/owner-verification-integration.php'
       - 'tests/shared-vip-integration.php'
+      - 'tests/lifetime-only-integration.php'
+      - 'tests/language-integration.php'
       - 'tests/catalog-routes-integration.php'
       - 'tests/woo-checkout-presentation-integration.php'
       - 'tests/woo-sync-lock-integration.php'
@@ -145,7 +148,11 @@ jobs:
         run: docker compose -f docker-compose.local.yml run --rm -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/owner-verification-integration.php
       - name: Windows GPC and TXT encodings and byte preservation
         run: docker compose -f docker-compose.local.yml run --rm -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/text-upload-integration.php
-      - name: Shared Monthly and Lifetime config access
+      - name: Single VIP Lifetime package and preserved owner content
+        run: docker compose -f docker-compose.local.yml run --rm -T -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/lifetime-only-integration.php
+      - name: Visitor language, dictionaries and language packs
+        run: docker compose -f docker-compose.local.yml run --rm -T -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/language-integration.php
+      - name: VIP Lifetime and earlier paid access to configs
         run: docker compose -f docker-compose.local.yml run --rm -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/shared-vip-integration.php
       - name: Archive route cache upgrade
         run: docker compose -f docker-compose.local.yml run --rm -v "$PWD/tests:/tests:ro" cli wp eval-file /tests/catalog-routes-integration.php

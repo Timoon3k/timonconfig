@@ -223,7 +223,7 @@ final class TC_Collections {
 			if ( $value && $value !== ( $definition[ $key ] ?? '' ) ) { $tax[] = array( 'taxonomy' => $taxonomy, 'field' => 'slug', 'terms' => $value ); }
 		}
 		$meta = array( 'relation' => 'AND', TC_Catalog::catalog_visible_meta_query() );
-		foreach ( array_unique( array_filter( array( $definition['tier'], TC_Catalog::sanitize_tier( TC_Catalog::request_value( 'tier' ) ?: $intent['tier'] ) ) ) ) as $tier ) { $meta[] = array( 'key' => 'tc_tier', 'value' => $tier ); }
+		foreach ( array_unique( array_filter( array( $definition['tier'], ( TC_Catalog::request_value( 'tier' ) ? TC_Catalog::request_tier() : $intent['tier'] ) ) ) ) as $tier ) { $meta[] = TC_Catalog::tier_meta( $tier ); }
 		$input = TC_Catalog::sanitize_input( TC_Catalog::request_value( 'input' ) );
 		if ( $input ) { $meta[] = array( 'key' => 'tc_input_method', 'value' => $input ); }
 		$sort = TC_Catalog::selected_sort();
@@ -239,7 +239,7 @@ final class TC_Collections {
 		$intent = TC_Catalog::search_intent( TC_Catalog::request_value( 'config_search' ) );
 		$game = sanitize_title( TC_Catalog::request_value( 'game' ) ?: $intent['game'] );
 		$device = sanitize_title( TC_Catalog::request_value( 'device' ) ?: $intent['device'] );
-		$tier = TC_Catalog::sanitize_tier( TC_Catalog::request_value( 'tier' ) ?: $intent['tier'] );
+		$tier = ( TC_Catalog::request_value( 'tier' ) ? TC_Catalog::request_tier() : $intent['tier'] );
 		$platform = TC_Catalog::request_value( 'platform' );
 		$term = get_queried_object();
 		if ( ! $game && $term instanceof WP_Term && 'tc_game' === $term->taxonomy ) { $game = $term->slug; }

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: TimonConfigs Core
- * Description: TimonConfigs private configuration library, Discord membership and WooCommerce VIP/Discord bridge and protected membership access.
- * Version: 1.3.3
+ * Description: TimonConfigs private configuration library, Discord membership, one-time VIP Lifetime checkout and country-based language.
+ * Version: 1.4.0
  * Author: TimonConfigs
  * Text Domain: timonconfigs-core
  * Requires at least: 6.5
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TIMONCONFIGS_CORE_VERSION', '1.3.3' );
+define( 'TIMONCONFIGS_CORE_VERSION', '1.4.0' );
 define( 'TIMONCONFIGS_CORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-tc-checkout.php';
@@ -33,6 +33,8 @@ require_once __DIR__ . '/includes/class-tc-rank-math-pages.php';
 require_once __DIR__ . '/includes/class-tc-videos.php';
 require_once __DIR__ . '/includes/class-tc-discord-vouches.php';
 require_once __DIR__ . '/includes/class-tc-legal.php';
+require_once __DIR__ . '/includes/class-tc-lifetime-release.php';
+require_once __DIR__ . '/includes/class-tc-language.php';
 require_once __DIR__ . '/includes/class-tc-site.php';
 
 // Public seller details and final totals supplied by the site owner for this release.
@@ -64,6 +66,8 @@ add_action(
 		TC_Discord_Vouches::init();
 		TC_Legal::init();
 		TC_Site::init();
+		TC_Lifetime_Release::init();
+		TC_Language::init();
 	}
 );
 

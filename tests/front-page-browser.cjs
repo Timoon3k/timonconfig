@@ -82,7 +82,7 @@ try {
         assert.equal(/(?:Fatal error|Warning|Deprecated|Notice):[\s\S]{0,220}(?:on line|\.php)/.test(body), false, `${name}: no PHP diagnostics`);
         assert.equal(await page.locator('h1').count(), 1, `${name}: one H1 at ${width}px`);
         assert.equal(await page.locator('.tc-hero').count(), premium ? 1 : 0, `${name}: correct Hero visibility at ${width}px`);
-        assert.equal(await page.locator('.tc-price-card').count(), premium ? 3 : 0, `${name}: correct plan visibility at ${width}px`);
+        assert.equal(await page.locator('.tc-price-card').count(), premium ? 1 : 0, `${name}: correct plan visibility at ${width}px`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${name}: no horizontal overflow`);
         if (markerExpected) assert.ok(body.includes(markerExpected), `${name}: authored content is visible`);
         if (premium || name === 'authored-static') assert.equal(body.includes(postMarker), false, `${name}: blog content does not replace the storefront`);

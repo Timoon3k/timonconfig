@@ -21,8 +21,15 @@ $social_links = array_filter(
 		</nav>
 		<nav class="tc-footer__social" aria-label="Social links"><ul><li><a href="<?php echo esc_url( $discord_url ); ?>" aria-label="Discord"><?php echo timonconfigs_icon( 'discord' ); // phpcs:ignore ?></a></li><?php foreach ( $social_links as $label => $url ) : ?><li><a href="<?php echo esc_url( $url ); ?>" rel="me noopener" aria-label="<?php echo esc_attr( $label ); ?>"><?php echo timonconfigs_icon( strtolower( $label ) ); // phpcs:ignore ?></a></li><?php endforeach; ?></ul></nav>
 	</div>
+	<div class="tc-shell tc-footer__extras">
+		<?php timonconfigs_payment_methods(); ?>
+		<div class="tc-footer__preferences">
+			<?php if ( is_callable( array( 'TC_Language', 'render_switcher' ) ) ) { TC_Language::render_switcher(); } ?>
+			<?php timonconfigs_snow_toggle(); ?>
+		</div>
+	</div>
 	<div class="tc-shell tc-footer__legal">
-		<p>&copy; 2026 TimonConfigs created by <a href="<?php echo esc_url( get_theme_mod( 'timonconfigs_creator_url', 'https://majewskitomasz.pl/' ) ); ?>">majewskitomasz.pl</a>. All rights reserved.</p>
+		<p>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> TimonConfigs created by <a href="<?php echo esc_url( get_theme_mod( 'timonconfigs_creator_url', 'https://majewskitomasz.pl/' ) ); ?>">majewskitomasz.pl</a>. All rights reserved.</p>
 		<nav class="tc-footer__policies" aria-label="Legal information"><?php wp_nav_menu( array( 'theme_location' => 'footer', 'menu_id' => 'footer-legal-menu', 'container' => false, 'fallback_cb' => false ) ); ?></nav>
 		<p class="tc-footer__disclaimer"><?php esc_html_e( 'Not affiliated with Respawn Entertainment, Cronus, XIM Technologies, or their respective owners.', 'timonconfigs' ); ?></p>
 	</div>

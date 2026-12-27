@@ -265,3 +265,46 @@ body.tc-site {
   .tc-hero__motion-toggle { display: none !important; }
   .tc-site .tc-button, .tc-site .tc-config-card { transition: none; }
 }
+
+/* One package: the price and button on the left, everything it includes on the right. */
+.tc-site .tc-pricing-grid--single { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 940px; margin-inline: auto; }
+.tc-site .tc-home-pricing .tc-pricing-grid--single { max-width: 940px; }
+.tc-site .tc-pricing-grid--single .tc-price-card { display: grid; grid-template-columns: minmax(270px, 5fr) minmax(0, 6fr); padding: 0; overflow: hidden; }
+.tc-site .tc-pricing-grid--single .tc-price-card__offer { display: flex; flex-direction: column; align-items: flex-start; padding: 34px 32px; background: linear-gradient(160deg, #3d1220a6, #14101700); }
+.tc-site .tc-pricing-grid--single .tc-price-card__scope { align-self: center; padding: 34px 32px; }
+.tc-site .tc-pricing-grid--single .tc-price-card__name { font-size: 20px; }
+.tc-site .tc-pricing-grid--single .tc-price-card__tagline { font-size: 14px; }
+.tc-site .tc-pricing-grid--single .tc-price { margin: 22px 0 14px; padding: 0; }
+.tc-site .tc-pricing-grid--single .tc-price strong { font-size: 58px; line-height: 1; }
+.tc-site .tc-pricing-grid--single .tc-price-card__description { display: block; margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: #c9bfc6; }
+.tc-site .tc-pricing-grid--single .tc-button { width: 100%; min-height: 50px; margin: auto 0 0; font-size: 15px; }
+.tc-site .tc-pricing-grid--single .tc-plan-details { align-self: center; margin-top: 14px; }
+.tc-site .tc-pricing-grid--single .tc-price-card__library { font-size: 15px; }
+.tc-site .tc-pricing-grid--single ul { margin: 18px 0 0; }
+.tc-site .tc-pricing-grid--single li { font-size: 14px; margin: 11px 0; }
+.tc-site .tc-pricing-free { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
+.tc-site .tc-pricing-free a { color: var(--orange-2); }
+.tc-site .tc-table--single { max-width: 940px; margin-inline: auto; }
+
+.tc-site .tc-footer__extras { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #ffffff12; }
+.tc-site .tc-payments__title { margin: 0 0 9px; font-size: 12px; color: #d9e2e8; }
+.tc-site .tc-payments ul { gap: 10px 22px; }
+.tc-site .tc-payments li { display: flex; align-items: center; gap: 9px; font-size: 12px; color: #a4aeb5; }
+.tc-site .tc-payments__marks { display: flex; gap: 5px; }
+.tc-site .tc-payments svg { display: block; width: 44px; height: 28px; }
+.tc-site .tc-footer__preferences { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The same height and frame as the snow switch beside it. */
+.tc-site .tc-language select { min-height: 34px; margin: 0; padding: 0 30px 0 11px; border: 1px solid #ffffff24; border-radius: 6px; background-color: #111014; color: #d9e2e8; font: inherit; font-size: 12px; cursor: pointer; }
+.tc-site .tc-language select:hover { border-color: #ff7a88; }
+.tc-site .tc-language[hidden] { display: none; }
+@media (max-width: 760px) {
+  .tc-site .tc-pricing-grid--single .tc-price-card { grid-template-columns: minmax(0, 1fr); }
+  .tc-site .tc-pricing-grid--single .tc-price-card__offer { padding: 26px 22px 24px; }
+  .tc-site .tc-pricing-grid--single .tc-price-card__scope { padding: 22px; border-top: 1px solid #ffffff14; }
+  .tc-site .tc-footer__extras { align-items: flex-start; flex-direction: column; }
+}
+/* One long translated word, such as Datenschutzerklärung, has to fit a phone. */
+@media (max-width: 760px) {
+  html:not([lang^="en"]) .tc-site :is(h1, h2, h3) { overflow-wrap: break-word; }
+  html:not([lang^="en"]) .tc-site .tc-page-hero--legal h1 { font-size: clamp(27px, 8.4vw, 40px); hyphens: auto; }
+}

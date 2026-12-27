@@ -76,7 +76,7 @@ $no_http = static function () use ( &$http_calls ): WP_Error { ++$http_calls; re
 add_filter( 'pre_http_request', $no_http, 1 ); add_filter( 'pre_option_show_on_front', $front_mode ); add_filter( 'pre_option_page_on_front', $front_page ); add_filter( 'get_term', $alias_term );
 try {
     $version = ( new ReflectionClass( TC_Rank_Math_Pages::class ) )->getConstant( 'VERSION' );
-    $assert( '2026-11-10-v2' === $version, 'The new release advances the marker so previously applied native fields can be reviewed again.' );
+    $assert( '2026-12-27-lifetime' === $version, 'The new release advances the marker so previously applied native fields can be reviewed again.' );
     $data = TC_Rank_Math_Pages::catalogue();
     $targets = array( 'home', 'xim-matrix-apex-legends', 'cronus-zen-apex-legends' );
     $reviewed = array_merge( array_map( static fn( string $key ): array => $data['pages'][ $key ], $targets ), array( $data['games']['apex-legends'] ) );
@@ -133,7 +133,7 @@ try {
     update_option( 'tc_rank_math_archive_managed', $restored_marker, false ); $result = TC_Rank_Math_Pages::apply_archive();
     $assert( ! is_wp_error( $result ) && 0 === $result['changed'] && $archive_before === get_option( 'rank-math-options-titles', false ) && $archive_backup === get_option( 'tc_rank_math_archive_backup', false ) && $restored_marker === get_option( 'tc_rank_math_archive_managed' ), 'A restored v1 archive marker preserves all native archive settings and its restoration record.' );
 
-    $unrelated = $create( 'LOCAL QA unrelated VIP page', 'vip-monthly' ); $backup = $seed_v1( 'post', $unrelated, $old_profiles['pages']['vip-monthly'] ); $before_native = $native( 'post', $unrelated );
+    $unrelated = $create( 'LOCAL QA unrelated VIP page', 'vip-lifetime' ); $backup = $seed_v1( 'post', $unrelated, $data['pages']['vip-lifetime'] ); $before_native = $native( 'post', $unrelated );
     $result = TC_Rank_Math_Pages::apply_post( $unrelated );
     $assert( ! is_wp_error( $result ) && 0 === $result['changed'] && $before_native === $native( 'post', $unrelated ) && $backup === get_post_meta( $unrelated, '_tc_rank_math_page_backup', true ), 'Unrelated v1 curated copy stays byte-identical during the version review.' );
     $assert( 0 === $http_calls, 'Native metadata migration performs no external requests.' );

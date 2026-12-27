@@ -6,18 +6,19 @@
 <ul>
 <li><strong>Account and Discord information:</strong> your authenticated Discord User ID, username or display name, avatar, linked WordPress account, current membership and relevant roles in the TimonConfigs server, and sign-in and synchronization information.</li>
 <li><strong>Authentication information:</strong> temporary OAuth matching state, encrypted access and refresh tokens needed for the connection, session information and account-binding records.</li>
-<li><strong>Orders and membership:</strong> the purchased plan, amount, currency, provider and transaction or subscription references, verified payment and renewal status, paid access periods, applicable acceptance records, and support or administration actions relating to the order.</li>
+<li><strong>Orders and membership:</strong> the purchased package, amount, currency, provider and transaction references, verified payment status, access entitlement, applicable acceptance records, and support or administration actions relating to the order.</li>
 <li><strong>Support and communications:</strong> the information you choose to include in email or Discord tickets, your contact details, order references and our replies.</li>
-<li><strong>Technical and security information:</strong> requests necessary to serve the website or a file, IP addresses and browser information processed by hosting or security services, error diagnostics, download authorization records and measures used to prevent abuse.</li>
+<li><strong>Technical and security information:</strong> requests necessary to serve the website or a file, IP addresses and browser information processed by hosting or security services, the approximate country used to choose a language, error diagnostics, download authorization records and measures used to prevent abuse.</li>
 </ul>
 <p>Discord sign-in uses the scopes <code>identify</code> and <code>guilds.members.read</code>. These allow identity and current membership verification; they do not supply your Discord password or private messages through this sign-in flow. Payment providers collect the payment details needed for their services. TimonConfigs does not store full payment-card numbers or your PayPal password.</p>
 <h2 id="purposes">3. Purposes and legal bases</h2>
 <table>
 <thead><tr><th>Purpose</th><th>GDPR legal basis</th></tr></thead>
 <tbody>
-<tr><td>Creating and linking an account, providing a requested membership, verifying payment, delivering licensed files, and handling contractual support or cancellation</td><td>Article 6(1)(b): steps requested before a contract and performance of the contract</td></tr>
+<tr><td>Creating and linking an account, providing a requested membership, verifying payment, delivering licensed files, and handling contractual support or withdrawal</td><td>Article 6(1)(b): steps requested before a contract and performance of the contract</td></tr>
 <tr><td>Accounting, tax records, legally required consumer information, and responding to a binding legal request</td><td>Article 6(1)(c): compliance with a legal obligation</td></tr>
 <tr><td>Preventing fraud, protecting accounts and private materials, investigating errors, maintaining an audit trail, and establishing or defending claims</td><td>Article 6(1)(f): our legitimate interests, balanced against your rights</td></tr>
+<tr><td>Showing the website in the language of the country you visit from, or in the language you select</td><td>Article 6(1)(f): our legitimate interest in an understandable website; you can change the language at any time</td></tr>
 <tr><td>Optional tracking or optional communications where consent is legally required</td><td>Article 6(1)(a): your prior, specific consent; you may withdraw it</td></tr>
 </tbody>
 </table>
@@ -27,7 +28,7 @@
 <ul>
 <li><strong>Hostinger:</strong> website hosting, databases and related infrastructure.</li>
 <li><strong>Discord:</strong> authentication, server membership, community access and role verification or synchronization.</li>
-<li><strong>Stripe or PayPal:</strong> the payment method you choose, transaction verification, recurring billing, fraud controls and their applicable legal duties.</li>
+<li><strong>Stripe or PayPal:</strong> the payment method you choose, transaction verification, fraud controls and their applicable legal duties.</li>
 <li><strong>Ticket Tool:</strong> support-ticket handling when you use the corresponding Discord support flow.</li>
 <li><strong>YouTube/Google:</strong> connection information when externally hosted posters or video content are requested, as explained below.</li>
 <li>Professional advisers and competent authorities where necessary to meet legal duties or establish or defend a claim.</li>
@@ -48,8 +49,12 @@
 <tr><td><code>wordpress_logged_in_*</code>, <code>wordpress_sec_*</code> and related WordPress authentication cookies</td><td>Maintains the authenticated website session</td><td>Session cookies in the current non-remembered login flow; standard server-side authentication validity is up to two days, subject to security settings and logout</td></tr>
 <tr><td><code>wordpress_test_cookie</code>, when the native WordPress login is used</td><td>Checks whether the browser accepts cookies required for that login</td><td>Browser session</td></tr>
 <tr><td><code>wp-settings-*</code> and <code>wp-settings-time-*</code>, when WordPress administration is used</td><td>Remembers requested WordPress interface preferences</td><td>Standard WordPress preference storage can last up to one year</td></tr>
+<tr><td><code>tc_lang</code> (cookie)</td><td>Remembers the website language you selected, or the one suggested for your country, so it does not have to be determined on every page</td><td>One year for a language you select; 30 days for a suggested language</td></tr>
+<tr><td><code>tc_dictionary</code> (local storage)</td><td>Keeps a copy of the interface translation in your browser so pages do not download it again. It contains no personal data</td><td>Until it is replaced by a newer translation or you clear site data</td></tr>
+<tr><td><code>tc_snow</code> (local storage)</td><td>Remembers that you turned the seasonal snow effect off or on</td><td>Until you clear site data</td></tr>
 </tbody>
 </table>
+<p>To suggest a language, our own server compares your IP address with a country list stored on the server. The address is used only for that request. It is not saved for this purpose and it is not sent to a geolocation company. The language selector in the footer overrides the suggestion.</p>
 <p>Hosting, security and payment services may use storage for their own necessary functions. On a hosted Stripe or PayPal checkout, the selected provider controls its payment-page storage under its own notice. Removing essential cookies can sign you out or prevent protected functions from working.</p>
 <p>Local MP4 playback requests the video file from the configured delivery host. YouTube players are created after you select playback; a poster loaded from an external image host may already disclose connection information to that host. The privacy-enhanced YouTube domain does not make a request anonymous or replace applicable consent requirements. Loading an external video does not authorize unrelated marketing tracking.</p>
 <p>The TimonConfigs theme does not itself enable optional analytics or advertising tags. Optional tracking that requires consent must not run before valid consent; silence or continued browsing is not treated as consent. You can withdraw optional consent through the control that collected it or by contacting us. Browser controls also allow you to remove or block cookies. A change to the deployed tools must be reflected in this Policy and the applicable controls.</p>

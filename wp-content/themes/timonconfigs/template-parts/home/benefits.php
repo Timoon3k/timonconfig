@@ -10,5 +10,5 @@ $hero_image = $settings['image'] ?? get_theme_mod( 'timonconfigs_hero_image', ge
         array( 'crosshair', 'Setup with Confidence', 'Device, input, and version details in every listing.' ),
         array( 'refresh', 'Regular Updates', 'Updates covered by your membership or license.' ),
         array( 'users', 'Community & Support', 'Connect with the TimonConfigs Discord community.' ),
-        array( 'shield', 'Clear Access Terms', 'Free, Monthly, and Lifetime options with clear terms.' ),
+        array( 'shield', 'Clear Access Terms', 'One Lifetime package with clear terms.' ),
     ) as $benefit ) : ?><article><?php echo timonconfigs_icon( $benefit[0] ); // phpcs:ignore ?><h3><?php echo esc_html( $benefit[1] ); ?></h3><p><?php echo esc_html( $benefit[2] ); ?></p></article><?php endforeach; ?></div></section>
