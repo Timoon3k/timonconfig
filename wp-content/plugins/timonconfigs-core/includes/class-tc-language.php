@@ -39,6 +39,7 @@ final class TC_Language {
 		add_filter( 'script_loader_tag', array( __CLASS__, 'script_tag' ), 10, 2 );
 		add_action( 'admin_init', array( __CLASS__, 'schedule_packs' ), 70 );
 		add_action( self::HOOK, array( __CLASS__, 'install_packs' ) );
+		add_filter( 'wp_die_handler', array( __CLASS__, 'die_handler' ), 99 );
 	}
 
 	public static function enabled(): bool {
@@ -173,13 +174,37 @@ final class TC_Language {
 
 	/** Dictionary text for a sentence WooCommerce itself writes in the checkout locale. */
 	public static function checkout_text( string $english ): string {
-		static $strings = null;
-		if ( 'en_US' === self::checkout_locale() ) { return $english; }
-		if ( null === $strings ) {
-			$data    = json_decode( (string) file_get_contents( self::path( self::current() . '.json' ) ), true );
-			$strings = is_array( $data['strings'] ?? null ) ? $data['strings'] : array();
+		return 'en_US' === self::checkout_locale() ? $english : self::text( $english );
+	}
+
+	/** Dictionary text for this visitor. Only for responses that no page cache may keep. */
+	public static function text( string $english ): string {
+		static $strings = array();
+		$code = self::current();
+		if ( 'en' === $code ) { return $english; }
+		if ( ! isset( $strings[ $code ] ) ) {
+			$data             = json_decode( (string) file_get_contents( self::path( $code . '.json' ) ), true );
+			$strings[ $code ] = is_array( $data['strings'] ?? null ) ? $data['strings'] : array();
 		}
-		return is_string( $strings[ $english ] ?? null ) ? $strings[ $english ] : $english;
+		return is_string( $strings[ $code ][ $english ] ?? null ) ? $strings[ $code ][ $english ] : $english;
+	}
+
+	/** Full-page messages (sign-in, download, checkout) have no theme and no page script, so they are translated here. */
+	public static function die_handler( mixed $handler ): mixed {
+		if ( ! is_callable( $handler ) || ! self::enabled() || ( is_admin() && 'admin-post.php' !== ( $GLOBALS['pagenow'] ?? '' ) ) ) { return $handler; }
+		return static function ( $message, $title = '', $args = array() ) use ( $handler ): void {
+			$translate = static function ( mixed $text ): mixed {
+				if ( ! is_string( $text ) || '' === $text ) { return $text; }
+				// Only the text between tags changes. WordPress adds a "Please try again." link to some messages.
+				return preg_replace_callback( '/(^|>)([^<]+)/', static function ( array $part ): string {
+					$plain = wp_specialchars_decode( $part[2], ENT_QUOTES );
+					$local = self::text( $plain );
+					return $part[1] . ( $local === $plain ? $part[2] : esc_html( $local ) );
+				}, $text ) ?? $text;
+			};
+			if ( is_array( $args ) && isset( $args['link_text'] ) ) { $args['link_text'] = $translate( $args['link_text'] ); }
+			call_user_func( $handler, $translate( $message ), $translate( $title ), $args );
+		};
 	}
 
 	private static function has_pack( string $locale ): bool {

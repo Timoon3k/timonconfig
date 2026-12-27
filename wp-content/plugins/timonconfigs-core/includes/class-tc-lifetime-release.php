@@ -4,7 +4,7 @@
  *
  * Code stops selling the retired subscription immediately. This class cleans up what an
  * existing site keeps in its database: the old landing page, menu links, saved theme texts,
- * stock sentences and SEO fields. It runs once, in an administrator session, keeps a copy of
+ * stock sentences and SEO fields. It runs once, after an update or in an administrator session, keeps a copy of
  * everything it changes, and lists authored texts that a person should reword.
  *
  * Orders, products, subscriptions and member access are never changed here.
@@ -58,6 +58,11 @@ final class TC_Lifetime_Release {
 		if ( ! current_user_can( 'manage_options' ) || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) || wp_doing_ajax() || wp_doing_cron() || wp_installing() || is_network_admin() ) { return; }
 		if ( self::VERSION === get_option( self::STATE ) ) { return; }
 		self::apply();
+	}
+
+	/** Same step for the background run after an update. The caller has set an administrator. */
+	public static function finish(): void {
+		if ( current_user_can( 'manage_options' ) && self::VERSION !== get_option( self::STATE ) ) { self::apply(); }
 	}
 
 	/** @return array{page:int,menu:int,settings:int,texts:int,faq:int,seo:int} Number of changed records. */

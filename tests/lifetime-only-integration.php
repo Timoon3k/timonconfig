@@ -70,6 +70,20 @@ try {
 	wp_update_post( array( 'ID' => $old_faq, 'post_status' => 'draft' ) );
 	$assert( $snapshot === $wpdb->get_var( "SELECT MD5(GROUP_CONCAT(ID, post_status, MD5(post_content) ORDER BY ID)) FROM {$wpdb->posts}" ), 'A second visit changes no content.' );
 
+	// An update finishes without an administrator visit.
+	delete_option( 'timonconfigs_release' ); delete_option( 'timonconfigs_lifetime_release' ); delete_option( 'timonconfigs_owner_legal_release' ); wp_clear_scheduled_hook( 'timonconfigs_finish_release' );
+	wp_update_post( array( 'ID' => $retired, 'post_status' => 'publish' ) ); wp_set_current_user( 0 ); $purged = 0;
+	TC_Upgrade::detect();
+	$assert( 1 === $purged && wp_next_scheduled( 'timonconfigs_finish_release' ), 'The first visit after an update clears the page cache and queues the content steps.' );
+	wp_clear_scheduled_hook( 'timonconfigs_finish_release' ); TC_Upgrade::detect();
+	$assert( 1 === $purged && ! wp_next_scheduled( 'timonconfigs_finish_release' ), 'Later visits do nothing.' );
+	TC_Upgrade::finish();
+	$assert( 'publish' === get_post_status( $retired ) && 1 === $purged, 'The content steps run only in WP-Cron.' );
+	add_filter( 'wp_doing_cron', '__return_true' );
+	try { TC_Upgrade::finish(); } finally { remove_filter( 'wp_doing_cron', '__return_true' ); }
+	$assert( 'draft' === get_post_status( $retired ) && '1' === get_option( 'timonconfigs_lifetime_release' ), 'The queued run switches the content.' );
+	$assert( 0 === get_current_user_id() && 3 === $purged, 'It leaves no administrator session and clears the cache again.' );
+
 	// What visitors and editors can see.
 	$assert( array( 'free', 'lifetime' ) === array_keys( TC_Catalog::tier_labels() ) && ! array_key_exists( 'vip-monthly', TC_Site::pages() ), 'No setting offers the old plan.' );
 	$seo = TC_Rank_Math_Pages::catalogue();

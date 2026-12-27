@@ -61,6 +61,7 @@ required_files=(
   "$plugin/includes/class-tc-discord-vouches.php"
   "$plugin/includes/class-tc-lifetime-release.php"
   "$plugin/includes/class-tc-language.php"
+  "$plugin/includes/class-tc-upgrade.php"
   "$plugin/assets/language.js"
   "$plugin/data/language/countries.json"
   "$plugin/data/language/ipv4.bin"

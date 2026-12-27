@@ -986,7 +986,9 @@ final class TC_Woo_Bridge {
                 $controls .= '<input type="hidden" name="action" value="tc_woo_cancel_monthly">';
                 $controls .= '<input type="hidden" name="tc_subscription_id" value="' . esc_attr( (string) $sid ) . '">';
                 $controls .= wp_nonce_field( 'tc_woo_cancel_monthly', '_wpnonce', true, false );
-                $controls .= '<button type="submit" class="tc-button tc-button--ghost" onclick="return confirm(&quot;Stop future renewals? Your paid access continues until its expiry date.&quot;)">Stop subscription renewal</button></form>';
+                $question = 'Stop future renewals? Your paid access continues until its expiry date.';
+                if ( class_exists( 'TC_Language' ) ) { $question = TC_Language::text( $question ); }
+                $controls .= '<button type="submit" class="tc-button tc-button--ghost" onclick="return confirm(' . esc_attr( (string) json_encode( $question ) ) . ')">Stop subscription renewal</button></form>';
             }
             $html .= $controls;
         } catch ( \Throwable $e ) {

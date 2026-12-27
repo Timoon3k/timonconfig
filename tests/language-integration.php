@@ -66,6 +66,24 @@ try {
 		}
 	}
 
+	// Every visitor message in the code has a dictionary entry, so no page mixes two languages.
+	$source = static fn( string $file ): string => (string) file_get_contents( dirname( TIMONCONFIGS_CORE_FILE ) . '/includes/class-tc-' . $file . '.php' );
+	$wanted = array();
+	foreach ( array( 'discord', 'woocommerce', 'checkout' ) as $file ) {
+		preg_match_all( "/wp_die\(\s*'([^']+)'(?:,\s*'([^']+)')?/", $source( $file ), $match ); $wanted = array_merge( $wanted, $match[1], $match[2] );
+	}
+	preg_match_all( "/\\\$details\['(?:label|message)'\] = '([^']+)'/", $source( 'catalog' ), $match ); $wanted = array_merge( $wanted, $match[1] );
+	$wanted = array_diff( array_filter( $wanted ), array( 'Not authorized.' ) ); $assert( count( $wanted ) > 25, 'Visitor messages were found in the code.' );
+	foreach ( $wanted as $text ) { $assert( in_array( $text, $keys, true ), 'A visitor message has no translation: ' . $text ); }
+
+	// Full-page messages.
+	$sent = array(); $handler = static function ( $message, $title, $args ) use ( &$sent ): void { $sent = array( $message, $title, $args['link_text'] ?? '' ); };
+	$die  = static function ( string $code, string $message ) use ( $visit, $handler, &$sent ): array { $visit( array(), array( TC_Language::COOKIE => $code ) ); ( TC_Language::die_handler( $handler ) )( $message, 'Download unavailable', array( 'link_text' => 'Open your account' ) ); return $sent; };
+	$assert( array( 'Zaloguj się.', 'Pobieranie niedostępne', 'Otwórz swoje konto' ) === $die( 'pl', 'Please sign in.' ), 'A full-page message, its title and link follow the visitor language.' );
+	$assert( array( 'Please sign in.', 'Download unavailable', 'Open your account' ) === $die( 'en', 'Please sign in.' ), 'English messages stay as written.' );
+	$assert( 'Dieser Link ist abgelaufen.</p><p><a href="https://example.com/?a=1&#038;b=2">Versuch es noch einmal.</a>' === $die( 'de', 'The link you followed has expired.</p><p><a href="https://example.com/?a=1&#038;b=2">Please try again.</a>' )[0], 'Markup and addresses inside a message stay unchanged.' );
+	$assert( 'Unknown &lt;b&gt; text' === $die( 'pl', 'Unknown &lt;b&gt; text' )[0], 'Unknown text is passed through without decoding.' );
+
 	// Front end.
 	ob_start(); TC_Language::render_switcher(); $switcher = (string) ob_get_clean();
 	$assert( count( $names ) === substr_count( $switcher, '<option ' ) && str_contains( $switcher, ' hidden' ), 'The switcher lists every language and stays hidden without JavaScript.' );

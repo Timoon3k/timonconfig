@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TimonConfigs Core
  * Description: TimonConfigs private configuration library, Discord membership, one-time VIP Lifetime checkout and country-based language.
- * Version: 1.4.0
+ * Version: 1.4.1
  * Author: TimonConfigs
  * Text Domain: timonconfigs-core
  * Requires at least: 6.5
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TIMONCONFIGS_CORE_VERSION', '1.4.0' );
+define( 'TIMONCONFIGS_CORE_VERSION', '1.4.1' );
 define( 'TIMONCONFIGS_CORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-tc-checkout.php';
@@ -36,6 +36,7 @@ require_once __DIR__ . '/includes/class-tc-legal.php';
 require_once __DIR__ . '/includes/class-tc-lifetime-release.php';
 require_once __DIR__ . '/includes/class-tc-language.php';
 require_once __DIR__ . '/includes/class-tc-site.php';
+require_once __DIR__ . '/includes/class-tc-upgrade.php';
 
 // Public seller details and final totals supplied by the site owner for this release.
 // Address spelling and contact information are the details supplied by the owner.
@@ -46,6 +47,7 @@ add_filter( 'timonconfigs_legal_defaults', static function ( array $defaults ): 
 add_action(
 	'plugins_loaded',
 	static function (): void {
+		TC_Upgrade::init();
 		TC_Checkout::init();
 		TC_Catalog::init();
 		TC_Collections::init();

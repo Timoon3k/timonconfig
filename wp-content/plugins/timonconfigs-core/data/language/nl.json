@@ -198,7 +198,7 @@
 		"COLLECTION ROADMAP": "GEPLANDE COLLECTIES",
 		"Compare Apex Legends releases for controller and mouse & keyboard setups. Each published config lists its supported device, input, platform and release notes; confirm those details before installing.": "Vergelijk Apex Legends-releases voor controller en voor muis en toetsenbord. Elke config noemt apparaat, besturing, platform en opmerkingen. Controleer die voordat je installeert.",
 		"Need setup help? Visit our": "Hulp nodig bij je setup? Bezoek de pagina",
-		"Cronus Zen Discord community and XIM Matrix support": "Cronus Zen-community op Discord en XIM Matrix-hulp",
+		"Cronus Zen Discord community and XIM Matrix support": "van de Cronus Zen-community op Discord en XIM Matrix-hulp",
 		"Call of Duty Configs for XIM Matrix & Cronus Zen": "Call of Duty-configs voor XIM Matrix en Cronus Zen",
 		"Check the Call of Duty collection for the exact game edition, device and input supported by a release. Coming soon labels remain in place until a configuration is published.": "Controleer in de Call of Duty-collectie de editie, het apparaat en de besturing. ‘Binnenkort’ blijft staan tot er een config is gepubliceerd.",
 		"View Call of Duty collection": "Bekijk de Call of Duty-collectie",
@@ -657,7 +657,133 @@
 		"Rate…": "Beoordeel…",
 		"Name": "Naam",
 		"Submit": "Versturen",
-		"Save my name, email, and website in this browser for the next time I comment.": "Bewaar mijn gegevens in deze browser voor mijn volgende reactie."
+		"Save my name, email, and website in this browser for the next time I comment.": "Bewaar mijn gegevens in deze browser voor mijn volgende reactie.",
+		"Log in": "Inloggen",
+		"Configs": "Configs",
+		"Published releases available": "Gepubliceerde releases beschikbaar",
+		"Published releases": "Gepubliceerde releases",
+		"Configuration pages": "Pagina’s met configs",
+		"Community reviews": "Reviews van de community",
+		"Previous reviews": "Vorige reviews",
+		"Next reviews": "Volgende reviews",
+		"Apex Legends · Gameplay showcase": "Apex Legends · Gameplayvideo",
+		"Placeholder": "Tijdelijke afbeelding",
+		"Not available": "Niet beschikbaar",
+		"Download CONFIG": "Config downloaden",
+		"Archived": "Gearchiveerd",
+		"Changelog": "Wijzigingen",
+		"Pending publication": "Wacht op publicatie",
+		"File checksum": "Controlesom van het bestand",
+		"Member release files are not available yet.": "De bestanden voor leden zijn nog niet beschikbaar.",
+		"Explore Configs": "Ontdek configs",
+		"CONFIGURATION": "CONFIGURATIE",
+		"Try a broader search or clear the additional filters for this collection.": "Zoek ruimer of wis de extra filters van deze collectie.",
+		"Free configs for your setup": "Gratis configs voor jouw setup",
+		"Explore selected Free configurations and their confirmed device, input, platform, and game-version details. Sign in with Discord and verify your current membership to request protected release files.": "Bekijk een selectie gratis configs met bevestigd apparaat, besturing, platform en gameversie. Log in met Discord en bevestig je toegang om beschermde bestanden te krijgen.",
+		"Release and compatibility details will appear when this collection is ready.": "Details over releases en compatibiliteit volgen zodra deze collectie klaar is.",
+		"Find configurations for the games you play. Every collection separates published releases from upcoming work and links to the exact setup information you need.": "Vind configs voor de games die je speelt. Elke collectie scheidt gepubliceerde releases van geplande en verwijst naar de juiste informatie.",
+		"Clear answers about devices, membership, checkout, updates, and access.": "Heldere antwoorden over apparaten, lidmaatschap, aankoop, updates en toegang.",
+		"For a faster answer, include the config name, device, platform, input method, and version you are using.": "Voor een sneller antwoord noem je de config, het apparaat, het platform, de besturing en je versie.",
+		"The official Discord invite is not available yet. Please check back soon or contact us using the support details on this page.": "De officiële Discord-uitnodiging is nog niet beschikbaar. Kom binnenkort terug of gebruik de contactgegevens op deze pagina.",
+		"First-party TimonConfigs footage. Device and config labels remain provisional until their recording metadata is verified.": "Eigen beelden van TimonConfigs. Apparaat en config zijn voorlopig totdat de opnamegegevens zijn gecontroleerd.",
+		"The Apex showcase is being updated. New first-party videos will appear here after publication.": "De Apex-video’s worden bijgewerkt. Nieuwe eigen video’s verschijnen hier na publicatie.",
+		"One package, one payment. Sign in with Discord, review VIP Lifetime, and continue with Stripe, a debit card or PayPal through website checkout.": "Eén pakket, één betaling. Log in met Discord, bekijk VIP Lifetime en betaal op de website met Stripe, een betaalpas of PayPal.",
+		"Checkout is currently unavailable. Please try again later.": "Kopen is nu niet mogelijk. Probeer het later opnieuw.",
+		"Apex Legends video": "Video van Apex Legends",
+		"« Previous": "« Vorige",
+		"Next »": "Volgende »",
+		"Library pages": "Pagina’s van de bibliotheek",
+		"This document is available in English only.": "Dit document is alleen in het Engels beschikbaar.",
+		"XIM Matrix configurations|inline": "configs voor XIM Matrix",
+		"contact support": "neem contact op voor hulp",
+		"Configuration": "Configuratie",
+		"Release file": "Bestand",
+		"TXT code": "TXT-code",
+		"Manage Configs": "Configs beheren",
+		"Create and manage configuration releases.": "Maak en beheer releases van configs.",
+		"Owner tools enabled": "Eigenaarstools ingeschakeld",
+		"Owner account approved; downloads need membership": "Eigenaarsaccount goedgekeurd; voor downloads is lidmaatschap nodig",
+		"Discord account connected; roles are updating": "Discord-account gekoppeld; rollen worden bijgewerkt",
+		"You can manage configs. Downloads follow your Free or VIP membership.": "Je kunt configs beheren. Downloads hangen af van je gratis of VIP-toegang.",
+		"Your Discord account is connected. Membership roles are updating. Use Refresh Roles shortly or": "Je Discord-account is gekoppeld. De rollen worden bijgewerkt. Gebruik zo ‘Rollen vernieuwen’ of",
+		"if the update does not finish. Protected downloads remain locked until the required role is confirmed.": "als het bijwerken niet lukt. Beschermde downloads blijven vergrendeld tot de rol is bevestigd.",
+		"Discord sign-in is not available yet.": "Inloggen met Discord is nog niet mogelijk.",
+		"Staff": "Team",
+		"Owner": "Eigenaar",
+		"Discord member": "Discord-lid",
+		"Membership verification pending": "Lidmaatschap wordt gecontroleerd",
+		"Membership information is temporarily unavailable.": "Informatie over je lidmaatschap is tijdelijk niet beschikbaar.",
+		"Membership information is temporarily unavailable. Please contact support.": "Informatie over je lidmaatschap is tijdelijk niet beschikbaar. Neem contact op voor hulp.",
+		"Your VIP access was granted by the TimonConfigs team.": "Je VIP-toegang is toegekend door het TimonConfigs-team.",
+		"Your subscription cancellation is scheduled. VIP access remains until the paid period ends.": "De opzegging van je abonnement is gepland. Je VIP-toegang blijft tot het einde van de betaalde periode.",
+		"Cancellation could not be confirmed. Your subscription may still renew. Please contact support.": "De opzegging kon niet worden bevestigd. Je abonnement kan nog verlengen. Neem contact op voor hulp.",
+		"This subscription cannot be cancelled from this account.": "Dit abonnement kan niet vanuit dit account worden opgezegd.",
+		"Cancellation is temporarily unavailable. Please contact support.": "Opzeggen is tijdelijk niet mogelijk. Neem contact op voor hulp.",
+		"Automatic renewal is cancelled. Access ends after the already-paid period.": "Automatische verlenging is stopgezet. De toegang eindigt na de betaalde periode.",
+		"Stop subscription renewal": "Verlenging stoppen",
+		"Stop future renewals? Your paid access continues until its expiry date.": "Toekomstige verlengingen stoppen? Je betaalde toegang blijft tot de einddatum.",
+		"Subscription controls are temporarily unavailable. Please contact support.": "Abonnementsbeheer is tijdelijk niet beschikbaar. Neem contact op voor hulp.",
+		"Unknown membership.": "Onbekend pakket.",
+		"Discord required": "Discord vereist",
+		"Membership status is temporarily unavailable. No checkout was started.": "Je lidmaatschapsstatus is tijdelijk niet beschikbaar. Er is geen aankoop gestart.",
+		"Shopping cart is unavailable. Contact support.": "De winkelwagen is niet beschikbaar. Neem contact op voor hulp.",
+		"VIP Lifetime does not automatically cancel your earlier subscription. Cancel it in My Account to avoid further renewals.": "VIP Lifetime zegt je eerdere abonnement niet automatisch op. Zeg het op in je account om verdere verlengingen te voorkomen.",
+		"Could not add the selected membership to checkout.": "Het gekozen pakket kon niet aan de bestelling worden toegevoegd.",
+		"A linked Discord account is required to purchase a VIP membership.": "Voor de aankoop van VIP is een gekoppeld Discord-account nodig.",
+		"Membership service unavailable. Please try later.": "De ledenservice is niet beschikbaar. Probeer het later.",
+		"Please sign in through Discord before buying a VIP membership.": "Log in met Discord voordat je VIP koopt.",
+		"Membership status unavailable. Please try again later.": "Je lidmaatschapsstatus is niet beschikbaar. Probeer het later opnieuw.",
+		"PayPal — One-time payment": "PayPal — eenmalige betaling",
+		"Checkout is temporarily unavailable. Please contact us on Discord for help.": "Kopen is tijdelijk niet mogelijk. Stuur ons een bericht op Discord.",
+		"Return to pricing": "Terug naar de prijzen",
+		"Discord verification is unavailable. Please reconnect or try again shortly.": "Controle via Discord is niet beschikbaar. Koppel opnieuw of probeer het zo nog eens.",
+		"Please sign in.": "Log eerst in.",
+		"Sign-in expired. Please try again.": "Het inloggen is verlopen. Probeer het opnieuw.",
+		"Discord sign-in is currently limited to invited test accounts. Please contact the TimonConfigs team for access.": "Inloggen met Discord is nu alleen mogelijk voor uitgenodigde testaccounts. Neem contact op met het TimonConfigs-team voor toegang.",
+		"Limited beta access": "Beperkte bètatoegang",
+		"Back to TimonConfigs": "Terug naar TimonConfigs",
+		"A different WordPress account is already signed in, or this Discord identity is already linked elsewhere. Sign out of WordPress and retry in a private browser tab, or contact support.": "Er is al een ander WordPress-account ingelogd of dit Discord-account is al elders gekoppeld. Log uit bij WordPress en probeer het in een privétabblad, of neem contact op voor hulp.",
+		"Account linking conflict": "Conflict bij het koppelen van accounts",
+		"Back to account": "Terug naar account",
+		"Use the download button on the release page.": "Gebruik de downloadknop op de releasepagina.",
+		"Please sign in again before downloading.": "Log opnieuw in voordat je downloadt.",
+		"This XIM Matrix text code is not available.": "Deze XIM Matrix-code is niet beschikbaar.",
+		"A verified XIM Matrix Values text code is required.": "Een gecontroleerde code met XIM Matrix-waarden is vereist.",
+		"This file is not currently available.": "Dit bestand is nu niet beschikbaar.",
+		"The publisher must revalidate this legacy file before downloading.": "De uitgever moet dit oudere bestand opnieuw goedkeuren voordat je het kunt downloaden.",
+		"This download link is invalid or has expired.": "Deze downloadlink is ongeldig of verlopen.",
+		"This link belongs to another or expired login session.": "Deze link hoort bij een andere of verlopen sessie.",
+		"This download link was already used. Request a new download.": "Deze downloadlink is al gebruikt. Start de download opnieuw.",
+		"Your verified membership does not currently include this release. Refresh your account and try again.": "Je toegang omvat deze release nu niet. Vernieuw je account en probeer het opnieuw.",
+		"The XIM Matrix code has changed or is no longer accessible. Request a new download.": "De XIM Matrix-code is gewijzigd of niet meer toegankelijk. Start de download opnieuw.",
+		"Sign in and use the download button on the release page.": "Log in en gebruik de downloadknop op de releasepagina.",
+		"The server could not start the download. Reload the release page and try again.": "De server kon de download niet starten. Vernieuw de pagina en probeer het opnieuw.",
+		"Download unavailable": "Download niet beschikbaar",
+		"Open your account": "Open je account",
+		"Use a new download link from the release page.": "Gebruik een nieuwe downloadlink van de releasepagina.",
+		"This file changed. Request the current release.": "Dit bestand is gewijzigd. Vraag de huidige release op.",
+		"This content requires verified access.": "Voor deze inhoud is bevestigde toegang nodig.",
+		"Use the content controls on a configuration page.": "Gebruik de knoppen op de pagina van een config.",
+		"Reload the page and try again.": "Vernieuw de pagina en probeer het opnieuw.",
+		"Member verification is not available yet.": "Controle van leden is nog niet beschikbaar.",
+		"This Matrix code is unavailable for your current membership. Ask the publisher to review Values access.": "Deze Matrix-code is niet beschikbaar met jouw toegang. Vraag de uitgever de toegang tot de waarden te controleren.",
+		"XIM Matrix text code has not been uploaded. Add a private TXT file or enter Config Values.": "De XIM Matrix-code is nog niet geüpload. Voeg een privé-TXT-bestand toe of vul de configwaarden in.",
+		"Sign in through Discord.": "Log in met Discord.",
+		"Access denied": "Geen toegang",
+		"The link you followed has expired.": "Deze link is verlopen.",
+		"Please try again.": "Probeer het opnieuw.",
+		"Access unconfirmed": "Toegang niet bevestigd",
+		"The production support email will appear here after configuration.": "Het e-mailadres voor hulp verschijnt hier binnenkort.",
+		"Display name": "Weergavenaam",
+		"This will be how your name will be displayed in the account section and in reviews": "Zo wordt je naam getoond in je account en in reviews",
+		"Email address": "E-mailadres",
+		"Password change": "Wachtwoord wijzigen",
+		"Current password (leave blank to leave unchanged)": "Huidig wachtwoord (leeg laten om niet te wijzigen)",
+		"New password (leave blank to leave unchanged)": "Nieuw wachtwoord (leeg laten om niet te wijzigen)",
+		"Confirm new password": "Nieuw wachtwoord bevestigen",
+		"Show password": "Wachtwoord tonen",
+		"Hide password": "Wachtwoord verbergen",
+		"Save changes": "Wijzigingen opslaan"
 	},
 	"patterns": [
 		[
@@ -717,7 +843,7 @@
 			"Releasedetails: $1"
 		],
 		[
-			"^Play (.+)$",
+			"^Play (.{1,80}[^.])$",
 			"Afspelen: $1"
 		],
 		[
@@ -735,6 +861,18 @@
 		[
 			"^Log in: (.+)$",
 			"Inloggen: $1"
+		],
+		[
+			"^View config details: (.+)$",
+			"Bekijk configdetails: $1"
+		],
+		[
+			"^Review member access: (.+)$",
+			"Controleer je toegang: $1"
+		],
+		[
+			"^Verify with Discord: (.+)$",
+			"Bevestig via Discord: $1"
 		],
 		[
 			"^See VIP Lifetime: (.+)$",
@@ -755,6 +893,50 @@
 		[
 			"^Page (\\d+)$",
 			"Pagina $1"
+		],
+		[
+			"^Download ([A-Z0-9]{2,5}) FILE$",
+			"$1-bestand downloaden"
+		],
+		[
+			"^Download (.+) as TXT$",
+			"$1 als TXT downloaden"
+		],
+		[
+			"^Download (.{1,80}[^.])$",
+			"$1 downloaden"
+		],
+		[
+			"^(.+) — (Guide|Values)$",
+			"$1 — $2"
+		],
+		[
+			"^Version (.+) · (.+)$",
+			"Versie $1 · $2"
+		],
+		[
+			"^Last updated: (.+)$",
+			"Laatst bijgewerkt: $1"
+		],
+		[
+			"^VIP Lifetime is (€[\\d.,]+) one time under the purchased license\\.$",
+			"VIP Lifetime kost eenmalig $1 volgens de gekochte licentie."
+		],
+		[
+			"^VIP Lifetime · (€[\\d.,]+) one time$",
+			"VIP Lifetime · $1"
+		],
+		[
+			"^(\\d) out of 5 stars$",
+			"$1 van 5 sterren"
+		],
+		[
+			"^Your current VIP access is paid through (.+)\\.$",
+			"Je VIP-toegang is betaald tot en met $1."
+		],
+		[
+			"^Granted access until (.+)\\.$",
+			"Toegang toegekend tot en met $1."
 		]
 	]
 }

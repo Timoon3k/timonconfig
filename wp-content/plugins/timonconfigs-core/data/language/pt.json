@@ -98,8 +98,8 @@
 		"PRIVATE MEMBER AREA": "ÁREA PRIVADA DE MEMBROS",
 		"Your setup. Your library.": "Seu setup. Sua biblioteca.",
 		"Sign in to explore your configs, access protected releases and manage your member profile.": "Entre para explorar suas configs, abrir versões protegidas e gerenciar seu perfil.",
-		"Continue with Discord": "Continuar com Discord",
-		"Discord sign-in is not available yet. You can still browse configs and membership options.": "O login com Discord ainda não está disponível. Você ainda pode ver as configs e a oferta.",
+		"Continue with Discord": "Continuar com o Discord",
+		"Discord sign-in is not available yet. You can still browse configs and membership options.": "O login com o Discord ainda não está disponível. Você ainda pode ver as configs e a oferta.",
 		"Access is verified through your TimonConfigs Discord roles.": "O acesso é verificado pelos seus cargos no Discord do TimonConfigs.",
 		"Member navigation": "Navegação de membros",
 		"← Back to homepage": "← Voltar ao início",
@@ -198,7 +198,7 @@
 		"COLLECTION ROADMAP": "PRÓXIMAS COLEÇÕES",
 		"Compare Apex Legends releases for controller and mouse & keyboard setups. Each published config lists its supported device, input, platform and release notes; confirm those details before installing.": "Compare versões de Apex Legends para controle e para mouse e teclado. Cada config indica dispositivo, controle, plataforma e observações. Confira antes de instalar.",
 		"Need setup help? Visit our": "Precisa de ajuda? Visite a página",
-		"Cronus Zen Discord community and XIM Matrix support": "comunidade do Discord de Cronus Zen e suporte de XIM Matrix",
+		"Cronus Zen Discord community and XIM Matrix support": "da comunidade do Discord de Cronus Zen e do suporte de XIM Matrix",
 		"Call of Duty Configs for XIM Matrix & Cronus Zen": "Configs de Call of Duty para XIM Matrix e Cronus Zen",
 		"Check the Call of Duty collection for the exact game edition, device and input supported by a release. Coming soon labels remain in place until a configuration is published.": "Na coleção de Call of Duty, confira edição, dispositivo e controle. “Em breve” continua visível até uma config ser publicada.",
 		"View Call of Duty collection": "Ver a coleção de Call of Duty",
@@ -460,7 +460,7 @@
 		"View config details": "Ver detalhes da config",
 		"Sign in with Discord to verify your current access.": "Entre com o Discord para verificar seu acesso.",
 		"Review member access": "Conferir o acesso",
-		"Verify with Discord": "Verificar com Discord",
+		"Verify with Discord": "Verificar com o Discord",
 		"Verify your Discord membership before downloading protected files.": "Verifique seu acesso no Discord antes de baixar arquivos protegidos.",
 		"See which access covers this release.": "Veja qual acesso cobre esta versão.",
 		"Download": "Baixar",
@@ -632,7 +632,7 @@
 		"01 / COMMUNITY & SUPPORT": "01 / COMUNIDADE E SUPORTE",
 		"02 / ACCOUNT & POLICY": "02 / CONTA E REGRAS",
 		"03 / MEMBERSHIP": "03 / ACESSO VIP",
-		"Discord sign-in is not configured.": "O login com Discord não está configurado.",
+		"Discord sign-in is not configured.": "O login com o Discord não está configurado.",
 		"Showing the single result": "Um resultado",
 		"Shop order": "Ordem da loja",
 		"Default sorting": "Ordenação padrão",
@@ -657,7 +657,133 @@
 		"Rate…": "Avaliar…",
 		"Name": "Nome",
 		"Submit": "Enviar",
-		"Save my name, email, and website in this browser for the next time I comment.": "Salvar meus dados neste navegador para a próxima vez que eu comentar."
+		"Save my name, email, and website in this browser for the next time I comment.": "Salvar meus dados neste navegador para a próxima vez que eu comentar.",
+		"Log in": "Entrar",
+		"Configs": "Configs",
+		"Published releases available": "Versões publicadas disponíveis",
+		"Published releases": "Versões publicadas",
+		"Configuration pages": "Páginas de configs",
+		"Community reviews": "Avaliações da comunidade",
+		"Previous reviews": "Avaliações anteriores",
+		"Next reviews": "Próximas avaliações",
+		"Apex Legends · Gameplay showcase": "Apex Legends · Vídeo de gameplay",
+		"Placeholder": "Imagem provisória",
+		"Not available": "Indisponível",
+		"Download CONFIG": "Baixar config",
+		"Archived": "Arquivada",
+		"Changelog": "Histórico de alterações",
+		"Pending publication": "Aguardando publicação",
+		"File checksum": "Checksum do arquivo",
+		"Member release files are not available yet.": "Os arquivos para membros ainda não estão disponíveis.",
+		"Explore Configs": "Explorar configs",
+		"CONFIGURATION": "CONFIGURAÇÃO",
+		"Try a broader search or clear the additional filters for this collection.": "Amplie a busca ou remova os filtros extras desta coleção.",
+		"Free configs for your setup": "Configs gratuitas para o seu setup",
+		"Explore selected Free configurations and their confirmed device, input, platform, and game-version details. Sign in with Discord and verify your current membership to request protected release files.": "Veja uma seleção de configs gratuitas com dispositivo, controle, plataforma e versão do jogo confirmados. Entre com o Discord e confirme seu acesso para obter os arquivos protegidos.",
+		"Release and compatibility details will appear when this collection is ready.": "Os detalhes de versões e compatibilidade aparecerão quando esta coleção estiver pronta.",
+		"Find configurations for the games you play. Every collection separates published releases from upcoming work and links to the exact setup information you need.": "Encontre configs para os jogos que você joga. Cada coleção separa as versões publicadas das futuras e leva às informações de que você precisa.",
+		"Clear answers about devices, membership, checkout, updates, and access.": "Respostas claras sobre dispositivos, acesso VIP, compra, atualizações e downloads.",
+		"For a faster answer, include the config name, device, platform, input method, and version you are using.": "Para uma resposta mais rápida, informe a config, o dispositivo, a plataforma, o controle e a versão que você usa.",
+		"The official Discord invite is not available yet. Please check back soon or contact us using the support details on this page.": "O convite oficial do Discord ainda não está disponível. Volte em breve ou use os contatos desta página.",
+		"First-party TimonConfigs footage. Device and config labels remain provisional until their recording metadata is verified.": "Gravações próprias do TimonConfigs. Dispositivo e config são provisórios até verificarmos os dados da gravação.",
+		"The Apex showcase is being updated. New first-party videos will appear here after publication.": "Os vídeos de Apex estão sendo atualizados. Os novos aparecerão aqui após a publicação.",
+		"One package, one payment. Sign in with Discord, review VIP Lifetime, and continue with Stripe, a debit card or PayPal through website checkout.": "Um pacote, um pagamento. Entre com o Discord, confira o VIP Lifetime e pague no site com Stripe, cartão de débito ou PayPal.",
+		"Checkout is currently unavailable. Please try again later.": "A compra está indisponível no momento. Tente mais tarde.",
+		"Apex Legends video": "Vídeo de Apex Legends",
+		"« Previous": "« Anterior",
+		"Next »": "Próxima »",
+		"Library pages": "Páginas da biblioteca",
+		"This document is available in English only.": "Este documento está disponível apenas em inglês.",
+		"XIM Matrix configurations|inline": "configs de XIM Matrix",
+		"contact support": "fale com o suporte",
+		"Configuration": "Configuração",
+		"Release file": "Arquivo",
+		"TXT code": "Código TXT",
+		"Manage Configs": "Gerenciar configs",
+		"Create and manage configuration releases.": "Crie e gerencie versões de configs.",
+		"Owner tools enabled": "Ferramentas do proprietário ativadas",
+		"Owner account approved; downloads need membership": "Conta de proprietário aprovada; downloads exigem acesso de membro",
+		"Discord account connected; roles are updating": "Conta do Discord conectada; os cargos estão sendo atualizados",
+		"You can manage configs. Downloads follow your Free or VIP membership.": "Você pode gerenciar configs. Os downloads dependem do seu acesso gratuito ou VIP.",
+		"Your Discord account is connected. Membership roles are updating. Use Refresh Roles shortly or": "Sua conta do Discord está conectada. Os cargos estão sendo atualizados. Use “Atualizar cargos” em instantes ou",
+		"if the update does not finish. Protected downloads remain locked until the required role is confirmed.": "se a atualização não terminar. Os downloads protegidos ficam bloqueados até o cargo ser confirmado.",
+		"Discord sign-in is not available yet.": "O login com o Discord ainda não está disponível.",
+		"Staff": "Equipe",
+		"Owner": "Proprietário",
+		"Discord member": "Membro do Discord",
+		"Membership verification pending": "Verificação de acesso em andamento",
+		"Membership information is temporarily unavailable.": "As informações de acesso estão temporariamente indisponíveis.",
+		"Membership information is temporarily unavailable. Please contact support.": "As informações de acesso estão temporariamente indisponíveis. Fale com o suporte.",
+		"Your VIP access was granted by the TimonConfigs team.": "Seu acesso VIP foi concedido pela equipe TimonConfigs.",
+		"Your subscription cancellation is scheduled. VIP access remains until the paid period ends.": "O cancelamento da sua assinatura está agendado. O acesso VIP continua até o fim do período pago.",
+		"Cancellation could not be confirmed. Your subscription may still renew. Please contact support.": "Não foi possível confirmar o cancelamento. Sua assinatura ainda pode ser renovada. Fale com o suporte.",
+		"This subscription cannot be cancelled from this account.": "Esta assinatura não pode ser cancelada por esta conta.",
+		"Cancellation is temporarily unavailable. Please contact support.": "O cancelamento está temporariamente indisponível. Fale com o suporte.",
+		"Automatic renewal is cancelled. Access ends after the already-paid period.": "A renovação automática foi cancelada. O acesso termina após o período já pago.",
+		"Stop subscription renewal": "Parar a renovação",
+		"Stop future renewals? Your paid access continues until its expiry date.": "Parar as próximas renovações? Seu acesso pago continua até a data de expiração.",
+		"Subscription controls are temporarily unavailable. Please contact support.": "O gerenciamento da assinatura está temporariamente indisponível. Fale com o suporte.",
+		"Unknown membership.": "Pacote desconhecido.",
+		"Discord required": "Discord obrigatório",
+		"Membership status is temporarily unavailable. No checkout was started.": "O status de acesso está temporariamente indisponível. Nenhuma compra foi iniciada.",
+		"Shopping cart is unavailable. Contact support.": "O carrinho está indisponível. Fale com o suporte.",
+		"VIP Lifetime does not automatically cancel your earlier subscription. Cancel it in My Account to avoid further renewals.": "O VIP Lifetime não cancela automaticamente sua assinatura anterior. Cancele-a na sua conta para evitar novas renovações.",
+		"Could not add the selected membership to checkout.": "Não foi possível adicionar o pacote escolhido ao pedido.",
+		"A linked Discord account is required to purchase a VIP membership.": "Para comprar o VIP é preciso ter uma conta do Discord conectada.",
+		"Membership service unavailable. Please try later.": "O serviço de acesso está indisponível. Tente mais tarde.",
+		"Please sign in through Discord before buying a VIP membership.": "Entre com o Discord antes de comprar o VIP.",
+		"Membership status unavailable. Please try again later.": "O status de acesso está indisponível. Tente mais tarde.",
+		"PayPal — One-time payment": "PayPal — pagamento único",
+		"Checkout is temporarily unavailable. Please contact us on Discord for help.": "A compra está temporariamente indisponível. Fale conosco no Discord.",
+		"Return to pricing": "Voltar aos preços",
+		"Discord verification is unavailable. Please reconnect or try again shortly.": "A verificação do Discord está indisponível. Reconecte-se ou tente de novo em instantes.",
+		"Please sign in.": "Entre na sua conta.",
+		"Sign-in expired. Please try again.": "O login expirou. Tente de novo.",
+		"Discord sign-in is currently limited to invited test accounts. Please contact the TimonConfigs team for access.": "O login com o Discord está limitado por enquanto a contas de teste convidadas. Fale com a equipe TimonConfigs para ter acesso.",
+		"Limited beta access": "Acesso beta limitado",
+		"Back to TimonConfigs": "Voltar ao TimonConfigs",
+		"A different WordPress account is already signed in, or this Discord identity is already linked elsewhere. Sign out of WordPress and retry in a private browser tab, or contact support.": "Outra conta do WordPress já está conectada ou este Discord já está vinculado a outra conta. Saia do WordPress e tente em uma aba privada, ou fale com o suporte.",
+		"Account linking conflict": "Conflito ao vincular a conta",
+		"Back to account": "Voltar à conta",
+		"Use the download button on the release page.": "Use o botão de download na página da versão.",
+		"Please sign in again before downloading.": "Entre novamente antes de baixar.",
+		"This XIM Matrix text code is not available.": "Este código do XIM Matrix não está disponível.",
+		"A verified XIM Matrix Values text code is required.": "É necessário um código de valores do XIM Matrix verificado.",
+		"This file is not currently available.": "Este arquivo não está disponível no momento.",
+		"The publisher must revalidate this legacy file before downloading.": "O editor precisa validar novamente este arquivo antigo antes do download.",
+		"This download link is invalid or has expired.": "Este link de download é inválido ou expirou.",
+		"This link belongs to another or expired login session.": "Este link pertence a outra sessão ou a uma sessão expirada.",
+		"This download link was already used. Request a new download.": "Este link já foi usado. Solicite um novo download.",
+		"Your verified membership does not currently include this release. Refresh your account and try again.": "Seu acesso não inclui esta versão no momento. Atualize sua conta e tente de novo.",
+		"The XIM Matrix code has changed or is no longer accessible. Request a new download.": "O código do XIM Matrix mudou ou não está mais acessível. Solicite um novo download.",
+		"Sign in and use the download button on the release page.": "Entre e use o botão de download na página da versão.",
+		"The server could not start the download. Reload the release page and try again.": "O servidor não conseguiu iniciar o download. Recarregue a página e tente de novo.",
+		"Download unavailable": "Download indisponível",
+		"Open your account": "Abrir sua conta",
+		"Use a new download link from the release page.": "Use um novo link na página da versão.",
+		"This file changed. Request the current release.": "Este arquivo mudou. Solicite a versão atual.",
+		"This content requires verified access.": "Este conteúdo exige acesso verificado.",
+		"Use the content controls on a configuration page.": "Use os botões na página de uma config.",
+		"Reload the page and try again.": "Recarregue a página e tente de novo.",
+		"Member verification is not available yet.": "A verificação de membros ainda não está disponível.",
+		"This Matrix code is unavailable for your current membership. Ask the publisher to review Values access.": "Este código do Matrix não está disponível para o seu acesso. Peça ao editor para revisar o acesso aos valores.",
+		"XIM Matrix text code has not been uploaded. Add a private TXT file or enter Config Values.": "O código do XIM Matrix ainda não foi enviado. Adicione um arquivo TXT privado ou informe os valores da config.",
+		"Sign in through Discord.": "Entre com o Discord.",
+		"Access denied": "Acesso negado",
+		"The link you followed has expired.": "Este link expirou.",
+		"Please try again.": "Tente de novo.",
+		"Access unconfirmed": "Acesso não confirmado",
+		"The production support email will appear here after configuration.": "O e-mail do suporte aparecerá aqui em breve.",
+		"Display name": "Nome de exibição",
+		"This will be how your name will be displayed in the account section and in reviews": "Assim seu nome aparecerá na conta e nas avaliações",
+		"Email address": "Endereço de e-mail",
+		"Password change": "Alterar senha",
+		"Current password (leave blank to leave unchanged)": "Senha atual (deixe em branco para não alterar)",
+		"New password (leave blank to leave unchanged)": "Nova senha (deixe em branco para não alterar)",
+		"Confirm new password": "Confirmar a nova senha",
+		"Show password": "Mostrar senha",
+		"Hide password": "Ocultar senha",
+		"Save changes": "Salvar alterações"
 	},
 	"patterns": [
 		[
@@ -717,7 +843,7 @@
 			"Detalhes da versão: $1"
 		],
 		[
-			"^Play (.+)$",
+			"^Play (.{1,80}[^.])$",
 			"Reproduzir: $1"
 		],
 		[
@@ -735,6 +861,18 @@
 		[
 			"^Log in: (.+)$",
 			"Entrar: $1"
+		],
+		[
+			"^View config details: (.+)$",
+			"Ver detalhes da config: $1"
+		],
+		[
+			"^Review member access: (.+)$",
+			"Conferir o acesso: $1"
+		],
+		[
+			"^Verify with Discord: (.+)$",
+			"Verificar com Discord: $1"
 		],
 		[
 			"^See VIP Lifetime: (.+)$",
@@ -755,6 +893,50 @@
 		[
 			"^Page (\\d+)$",
 			"Página $1"
+		],
+		[
+			"^Download ([A-Z0-9]{2,5}) FILE$",
+			"Baixar arquivo $1"
+		],
+		[
+			"^Download (.+) as TXT$",
+			"Baixar $1 em TXT"
+		],
+		[
+			"^Download (.{1,80}[^.])$",
+			"Baixar $1"
+		],
+		[
+			"^(.+) — (Guide|Values)$",
+			"$1 — $2"
+		],
+		[
+			"^Version (.+) · (.+)$",
+			"Versão $1 · $2"
+		],
+		[
+			"^Last updated: (.+)$",
+			"Última atualização: $1"
+		],
+		[
+			"^VIP Lifetime is (€[\\d.,]+) one time under the purchased license\\.$",
+			"VIP Lifetime custa $1 em pagamento único, conforme a licença comprada."
+		],
+		[
+			"^VIP Lifetime · (€[\\d.,]+) one time$",
+			"VIP Lifetime · $1"
+		],
+		[
+			"^(\\d) out of 5 stars$",
+			"$1 de 5 estrelas"
+		],
+		[
+			"^Your current VIP access is paid through (.+)\\.$",
+			"Seu acesso VIP está pago até $1."
+		],
+		[
+			"^Granted access until (.+)\\.$",
+			"Acesso concedido até $1."
 		]
 	]
 }

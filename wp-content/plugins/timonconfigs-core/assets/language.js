@@ -6,13 +6,17 @@
   const STORE = 'tc_dictionary';
   const DAY = 86400;
   const ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'alt'];
-  const SKIP = 'script,style,noscript,textarea,code,pre,iframe,[translate="no"],[contenteditable="true"],.tc-legal-content';
+  const SKIP = 'script,style,noscript,textarea,code,pre,iframe,[translate="no"],[contenteditable="true"],.tc-legal-content,.tc-brand__name';
+  const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+  const DATE = new RegExp(`^(?:(\\d{1,2}) (${MONTHS})|(${MONTHS})[a-z]* (\\d{1,2}),) (\\d{4})(, \\d{1,2}:\\d{2}.{0,12})?$`);
   const root = document.documentElement;
   const supported = code => code === 'en' || Object.prototype.hasOwnProperty.call(config.files, code);
   const flat = text => text.replace(/\s+/g, ' ').trim();
 
+  let language = 'en';
   let strings = null;
   let patterns = [];
+  let countries = null;
   const done = new WeakMap();
 
   const read = () => {
@@ -23,10 +27,19 @@
     document.cookie = `${config.cookie}=${code}; path=${config.path}; max-age=${days * DAY}; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
   };
 
-  const translate = text => {
+  const lookup = key => Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : null;
+  // WordPress prints "27 Dec 2026, 14:05 UTC" and "October 27, 2026" in the site language.
+  const date = text => {
+    const match = DATE.exec(text);
+    if (!match) return null;
+    const day = new Date(Date.UTC(Number(match[5]), MONTHS.split('|').indexOf(match[2] || match[3]), Number(match[1] || match[4])));
+    return new Intl.DateTimeFormat(language, { day: 'numeric', month: match[3] ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' }).format(day) + (match[6] || '');
+  };
+
+  const translate = (text, inline = false) => {
     const key = flat(text);
     if (!key || !/[A-Za-z]/.test(key)) return null;
-    let result = Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : null;
+    let result = (inline ? lookup(`${key}|inline`) : null) ?? lookup(key) ?? date(key);
     if (result === null) {
       for (const [expression, replacement] of patterns) {
         const match = expression.exec(key);
@@ -34,18 +47,33 @@
         // A captured label such as a game or status is translated on its own when it is known.
         result = replacement.replace(/\$(\d)/g, (all, index) => {
           const part = match[index] || '';
-          return Object.prototype.hasOwnProperty.call(strings, part) ? strings[part] : part;
+          return lookup(part) ?? date(part) ?? part;
         });
         break;
       }
     }
-    return result === null ? null : text.match(/^\s*/)[0] + result + text.match(/\s*$/)[0];
+    if (result === null) return null;
+    // A sentence that continues after a link may start with a comma or full stop in this language.
+    return (/^[.,;:!?)]/.test(result) ? '' : text.match(/^\s*/)[0]) + result + text.match(/\s*$/)[0];
+  };
+
+  /** A link in the middle of a sentence can need another form than the same label on its own. */
+  const isInline = element => element.tagName === 'A' && element.previousSibling && element.previousSibling.nodeType === Node.TEXT_NODE && flat(element.previousSibling.nodeValue) !== '';
+
+  /** WooCommerce lists countries in English when its language pack is missing. The browser knows their names. */
+  const country = (option, text) => {
+    if (!countries || option.tagName !== 'OPTION' || !/^[A-Z]{2}$/.test(option.value) || !option.closest('select.country_to_state')) return null;
+    const name = countries.of(option.value);
+    if (!name || name === option.value) return null;
+    // The styled dropdown repeats the same label. Georgia is also a US state, so only its option changes.
+    if (option.value !== 'GE') strings[flat(text)] = name;
+    return name;
   };
 
   const swapText = node => {
     const parent = node.parentElement;
     if (!parent || done.get(node) === node.nodeValue || parent.closest(SKIP)) return;
-    const next = translate(node.nodeValue);
+    const next = country(parent, node.nodeValue) ?? translate(node.nodeValue, isInline(parent));
     if (next === null || next === node.nodeValue) return;
     // An option without a value attribute submits its text, which must stay unchanged.
     if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.value);
@@ -77,9 +105,28 @@
     }
   };
 
+  /** Parts without a dictionary entry: the tab title and the note above the English legal documents. */
+  const finish = () => {
+    const heading = document.querySelector('main h1');
+    const name = heading ? flat(heading.textContent).replace(/\.$/, '') : '';
+    if (name && name !== 'TimonConfigs' && !document.title.startsWith(name)) document.title = `${name} | TimonConfigs`;
+    const note = lookup('This document is available in English only.');
+    document.querySelectorAll('.tc-legal-content').forEach(content => {
+      content.lang = 'en';
+      if (!note) return;
+      const line = document.createElement('p');
+      line.className = 'tc-lead';
+      line.textContent = note;
+      const hero = document.querySelector('.tc-page-hero--legal .tc-shell');
+      if (hero) hero.append(line);
+    });
+  };
+
   const apply = (code, data) => {
+    language = code;
     strings = data.strings;
     patterns = (data.patterns || []).map(([expression, replacement]) => [new RegExp(expression), replacement]);
+    if (!root.lang.startsWith(code) && typeof Intl.DisplayNames === 'function') countries = new Intl.DisplayNames(code, { type: 'region' });
     root.lang = code;
     swapTree(root);
     new MutationObserver(records => records.forEach(record => {
@@ -87,6 +134,7 @@
       else if (record.type === 'attributes') swapAttribute(record.target, record.attributeName);
       else record.addedNodes.forEach(swapTree);
     })).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', finish); else finish();
   };
 
   const load = code => {

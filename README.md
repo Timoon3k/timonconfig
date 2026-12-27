@@ -1,6 +1,6 @@
 # TimonConfigs WordPress website
 
-Current implementation: **Core 1.4.0 / theme 0.18.0** sells one package, VIP Lifetime (€80 once), through WooCommerce with Stripe and PayPal. ArraySubs is optional and only needed while an earlier subscription is still running. TimonConfigs connects Discord identities, verifies paid membership and manages its assigned Discord roles. The native `TC_Billing_*` checkout and its webhook endpoints were retired in Core 1.1.3; earlier billing guides describe historical releases and must not be used to configure the current checkout.
+Current implementation: **Core 1.4.1 / theme 0.18.0** sells one package, VIP Lifetime (€80 once), through WooCommerce with Stripe and PayPal. ArraySubs is optional and only needed while an earlier subscription is still running. TimonConfigs connects Discord identities, verifies paid membership and manages its assigned Discord roles. The native `TC_Billing_*` checkout and its webhook endpoints were retired in Core 1.1.3; earlier billing guides describe historical releases and must not be used to configure the current checkout.
 
 Core 1.1.8 fixes undefined revocation/grant constants introduced in 1.1.7, protects profile rendering from subscription dependency errors, preserves Monthly cancellation controls after a Lifetime purchase, and ignores moderation audit entries older than the newest grant. English billing fields retain gateway-required validation and country refresh behavior. Core 1.1.9 removes TimonConfigs reCAPTCHA from checkout, including its widget, Google requests and classic/Store API payment gates, as requested by the owner. No reCAPTCHA keys are required. See the [critical-error hotfix and recovery guide](docs/HOTFIX_CORE_1.1.8.md), [member roles and reCAPTCHA setup](docs/VIP_DISCORD_CHECKOUT_ROLES_CAPTCHA_1.1.7.md), and [English checkout/Stripe wallet configuration](docs/STRIPE_WALLETS_CHECKOUT_EN_1.1.4.md).
 
@@ -31,6 +31,8 @@ Theme 0.17.3 makes pasted Discord message, channel and invite URLs clickable in 
 Core 1.3.3 adds finite 30-day Owner-granted Monthly access for all Discord members and verified paid-role recovery after rejoining the server. Manual access remains separate from billing, with paid Monthly/Lifetime taking priority. See the [manual Monthly and rejoin guide](docs/MANUAL_MONTHLY_AND_REJOIN_1.3.3.md).
 
 Core 1.4.0/theme 0.18.0 retires the Monthly plan across pages, settings, the member panel, legal texts and SEO, keeps paid access of earlier members, and adds optional snow, a Santa hat on the logo, payment thumbnails in the footer and seven interface languages chosen by visitor country. See the [single package, winter and language guide](docs/LIFETIME_ONLY_WINTER_LANGUAGES_1.4.0.md).
+
+Core 1.4.1 completes the visitor translations (member area, downloads, checkout, full-page messages, dates, country names, tab titles), fixes sentences that contain links, and finishes an update by itself: the first visit clears the page cache and WP-Cron switches the stored content. See [TRANSLATIONS_AND_AUTOMATIC_UPGRADE_1.4.1](docs/TRANSLATIONS_AND_AUTOMATIC_UPGRADE_1.4.1.md).
 
 Custom WordPress theme and business plugin for `timonconfigs.com`.
 
